@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Trắc Nghiệm - Kiến Trúc Máy Tính (500 Câu)</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tải Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== THANH THỐNG KÊ CỐ ĐỊNH TRÊN CÙNG (STICKY HEADER) ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <!-- Hàng 1: Tiêu đề & Thống kê -->
+      <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">
+                Kiến Trúc Máy Tính
+              </h1>
+              <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span id="roundBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+                  Lượt 1
+                </span>
+                <span id="modeSubtitle" class="truncate">Tất cả (500 câu)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nút mở bảng câu hỏi trên Mobile -->
+          <button
+            id="mobileNavBtn"
+            type="button"
+            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-semibold transition"
+            aria-label="Mở bảng điều hướng câu hỏi"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Bảng câu</span>
+          </button>
+        </div>
+
+        <!-- Khối thống kê tiến độ, đúng, sai -->
+        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">
+            <span class="text-slate-500 font-medium">Tiến độ:</span>
+            <span id="statProgress" class="text-slate-900">0/500</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Đúng:</span>
+            <span id="statCorrect">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold">
+            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>Sai:</span>
+            <span id="statWrong">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hàng 2: Thanh công cụ chuyển chế độ, bộ lọc chương & tính năng -->
+      <div class="pb-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Chuyển chế độ Danh sách / Từng câu -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button
+              id="modeListBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-blue-700 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>Danh sách</span>
+            </button>
+            <button
+              id="modeSingleBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Từng câu</span>
+            </button>
+          </div>
+
+          <!-- Bộ lọc theo từng chương -->
+          <div class="relative">
+            <select
+              id="scopeSelect"
+              aria-label="Chọn chương ôn tập"
+              class="appearance-none pl-3 pr-8 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition max-w-[230px] sm:max-w-none truncate"
+            >
+              <option value="all">Tất cả 5 chương (500 câu)</option>
+              <option value="ch1">Chương 1: Giới thiệu chung (42 câu)</option>
+              <option value="ch2">Chương 2: Hệ thống máy tính (153 câu)</option>
+              <option value="ch3">Chương 3: Bộ xử lý CPU (90 câu)</option>
+              <option value="ch4">Chương 4: Hệ thống nhớ (99 câu)</option>
+              <option value="ch5">Chương 5: Hệ thống vào/ra &amp; Bus (116 câu)</option>
+            </select>
+            <svg class="pointer-events-none w-4 h-4 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Các nút hành động: Bật/tắt tráo đáp án, Ôn câu sai, Tráo ngay -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Toggle Tráo đáp án A/B/C/D -->
+          <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 cursor-pointer select-none transition text-xs sm:text-sm font-medium text-slate-700">
+            <input id="shuffleOptionsToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-8 h-4.5 bg-slate-300 peer-checked:bg-blue-600 rounded-full relative transition-colors flex items-center p-0.5">
+              <div id="toggleThumb" class="w-3.5 h-3.5 bg-white rounded-full shadow-sm transform transition-transform translate-x-0"></div>
+            </div>
+            <span>Tráo A/B/C/D</span>
+          </label>
+
+          <!-- Nút ôn lại các câu làm sai -->
+          <button
+            id="reviewWrongBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="reviewWrongBtnText">Ôn câu sai</span>
+          </button>
+
+          <!-- Nút quay lại bộ đề chính -->
+          <button
+            id="backToFullBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition active:scale-95"
+          >
+            <span id="backToFullBtnText">Về bộ đề chính</span>
+          </button>
+
+          <!-- Nút Tráo câu hỏi ngay -->
+          <button
+            id="shuffleNowBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Tráo câu hỏi ngay</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ (Progress Bar) -->
+    <div class="w-full h-1.5 bg-slate-200 overflow-hidden">
+      <div id="progressBar" class="h-full bg-blue-600 transition-all duration-300 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- ==================== BANNER THÔNG BÁO HOÀN THÀNH ==================== -->
+  <div id="completedBanner" class="hidden bg-blue-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-medium">
+        <svg class="w-5 h-5 text-blue-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="completedBannerText">Bạn đã hoàn thành lượt làm bài này!</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="bannerShowSummaryBtn" type="button" class="px-3 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 font-semibold transition">
+          Xem bảng điểm
+        </button>
+        <button id="bannerRestartBtn" type="button" class="px-3 py-1 rounded-lg bg-white text-blue-700 hover:bg-blue-50 font-bold transition">
+          Làm lại &amp; Tráo câu hỏi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <div class="flex flex-col lg:flex-row items-start gap-6">
+
+      <!-- Khu vực hiển thị câu hỏi -->
+      <section id="quizContainer" class="w-full flex-1 min-w-0">
+        <!-- Render bằng JavaScript -->
+      </section>
+
+      <!-- Bảng điều hướng nhanh trên Desktop -->
+      <aside id="desktopNavSidebar" class="hidden lg:block w-80 shrink-0 sticky top-36">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Điều hướng nhanh</h2>
+            <span id="desktopNavCount" class="text-xs font-semibold text-slate-500">0/500</span>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-3 pb-2.5 border-b border-slate-100">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Đúng</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Sai</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span>Chưa làm</span>
+          </div>
+
+          <div id="desktopNavGrid" class="grid grid-cols-5 gap-1.5 max-h-[58vh] overflow-y-auto pr-1">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL ĐIỀU HƯỚNG CÂU HỎI CHO MOBILE ==================== -->
+  <div id="mobileNavModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Bảng câu hỏi</h3>
+          <p class="text-xs text-slate-500">Chạm vào số câu để nhảy nhanh tới câu đó</p>
+        </div>
+        <button id="closeMobileNavBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-4 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>Đúng</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Sai</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200"></span>Chưa làm</span>
+      </div>
+      <div id="mobileNavGrid" class="p-4 grid grid-cols-5 sm:grid-cols-6 gap-2 overflow-y-auto">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TỔNG KẾT KẾT QUẢ ==================== -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-600 px-6 py-6 text-center text-white">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white/20 flex items-center justify-center">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          </svg>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold">Hoàn Thành Lượt Học!</h2>
+        <p class="text-blue-100 text-sm mt-1">Thứ tự câu hỏi đã sẵn sàng tự động tráo đổi cho lượt tiếp theo.</p>
+      </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-3 gap-3 mb-5 text-center">
+          <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+            <div id="summaryPercent" class="text-2xl font-extrabold text-blue-700">0%</div>
+            <div class="text-xs font-medium text-blue-600 mt-0.5">Tỷ lệ đúng</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div id="summaryCorrect" class="text-2xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs font-medium text-emerald-600 mt-0.5">Câu đúng</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-100">
+            <div id="summaryWrong" class="text-2xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs font-medium text-rose-600 mt-0.5">Câu sai</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center mb-5">
+          <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Điểm quy đổi thang 10</span>
+          <div id="summaryScore10" class="text-3xl font-extrabold text-slate-900 mt-0.5">0.00</div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button
+            id="modalRestartShuffleBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Làm lượt mới (Tự động tráo câu hỏi)</span>
+          </button>
+
+          <button
+            id="modalReviewWrongBtn"
+            type="button"
+            class="hidden w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]"
+          >
+            Ôn lại các câu làm sai
+          </button>
+
+          <button
+            id="modalCloseReviewBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+          >
+            Đóng để xem lại bài làm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN TRÁO NGAY ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Tráo câu hỏi &amp; Làm lại?</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        Tiến độ hiện tại của bạn sẽ được đặt lại về 0 và toàn bộ thứ tự câu hỏi sẽ được xáo trộn ngẫu nhiên.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          Đồng ý tráo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== THÔNG BÁO TOAST ==================== -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2">
+      <span id="toastText">Đã tráo thứ tự câu hỏi!</span>
+    </div>
+  </div>
+
+  <!-- ==================== CHÂN TRANG ==================== -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      Ứng dụng tự học trắc nghiệm môn <strong>Kiến trúc máy tính</strong> (500 câu hỏi - 5 chương) • Hỗ trợ phím tắt <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">→</kbd> và <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">A/B/C/D</kbd> ở chế độ Từng câu.
+    </div>
+  </footer>
+
+  <!-- ==================== DỮ LIỆU 500 CÂU HỎI & LOGIC JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * Dữ liệu nén gọn 500 câu hỏi Kiến trúc máy tính (5 chương):
+     * Cấu trúc mỗi phần tử: [chương, số_câu_trong_chương, nội_dung_câu_hỏi, [A, B, C, D], chỉ_số_đáp_án_đúng]
+     */
+    const RAW_DATA = [
+      // ==================== CHƯƠNG 1: GIỚI THIỆU CHUNG (42 CÂU) ====================
+      [1,1,"Theo phát biểu luật Moore thì cứ",["Sau 2 năm số transistors trên chip sẽ gấp đôi","Sau 4 năm số transistors trên chip sẽ gấp đôi","Sau 3 năm số transistors trên chip sẽ gấp đôi","Sau 1 năm số transistors trên chip sẽ gấp đôi"],0],
+      [1,2,"Máy tính IAS (Institute for Advanced Studies) được bắt đầu chế tạo năm nào?",["1943","1952","1947","1946"],2],
+      [1,3,"Máy tính đầu tiên ENIAC có bộ nhớ",["Chỉ chứa dữ liệu","Chứa chương trình và dữ liệu","Chỉ chứa chương trình","Là đèn điện tử"],0],
+      [1,4,"Theo nguyên lý Von Neumann, việc cài đặt dữ liệu vào máy tính được thực hiện bằng:",["Đục lỗ trên băng giấy","Xung điện từ","Xung điện","Đục lỗ trên bìa và đưa vào bằng tay"],2],
+      [1,5,"Máy tính đầu tiên ENIAC có khả năng thực hiện",["6000 phép cộng trên 1 giây","8000 phép cộng trên 1 giây","5000 phép cộng trên 1 giây","7000 phép cộng trên 1 giây"],2],
+      [1,6,"Máy tính IAS (Institute for Advanced Studies) được lập trình theo phương pháp:",["Thiết lập vị trí của các chuyển mạch và các cáp nối","Dựa trên nguyên lý Turing","Dựa trên nguyên lý von Neumann","Dựa trên nguyên lý von Neumann/Turing"],3],
+      [1,7,"Máy tính đầu tiên ENIAC sử dụng linh kiện nào trong số các linh kiện sau?",["Đèn điện tử","Transistor trường","IC bán dẫn","Transistor lưỡng cực"],0],
+      [1,8,"Theo nguyên lý Von Neumann",["Bộ nhớ có địa chỉ và dữ liệu ô nhớ thay đổi theo từng lệnh của chương trình máy tính.","Bộ nhớ được đánh địa chỉ theo từng ngăn nhớ, không phụ thuộc vào nội dung của nó","Bộ nhớ có địa chỉ ô nhớ thay đổi theo từng lệnh còn nội dung ô nhớ không thể thay đổi","Bộ nhớ đánh địa chỉ theo từng ngăn nhớ, và phụ thuộc vào nội dung ô nhớ"],1],
+      [1,9,"Một ví dụ về phần dẻo (Firmware) trong máy tính là:",["Chương trình Driver cho Card màn hình của máy tính","Chương trình điều khiển trong ROM BIOS","Phần mềm ứng dụng của người dùng","Hệ điều hành MS DOS"],1],
+      [1,10,"Thế hệ máy tính thứ nhất được gọi là thế hệ",["Máy tính dùng đèn điện tử chân không","Máy tính dùng vi mạch ULSI, SoC","Máy tính dùng transistor","Máy tính dùng vi mạch VLSI"],0],
+      [1,11,"Máy tính điện tử là gì?",["Thiết bị lưu trữ thông tin","Thiết bị số hóa và biến đổi thông tin","Thiết bị lưu trữ và xử lý thông tin","Thiết bị tạo và biến đổi thông tin"],2],
+      [1,12,"Phát biểu sau đây thuộc nội dung của nguyên lý Von Neumann?",["Bộ nhớ của máy tính được địa chỉ hóa","Bộ nhớ máy tính không thể địa chỉ hóa được","Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất","Các chương trình chỉ được nạp khi thực hiện"],0],
+      [1,13,"Thế hệ máy tính thứ tư được gọi là thế hệ",["Máy tính dùng đèn điện tử chân không","Máy tính dùng vi mạch SSI, MSI, LSI","Máy tính dùng transistor","Máy tính dùng vi mạch VLSI"],3],
+      [1,14,"Phần mềm của máy tính là:",["Chương trình được cài đặt trong bộ nhớ ROM","Các bộ điều phối thiết bị giúp cho việc ghép nối vào ra được thực hiện một cách linh hoạt.","Bộ vi xử lý và các vi mạch hỗ trợ cho nó","Cơ cấu trao đổi dữ liệu giữa các thiết bị phần cứng trong máy tính"],0],
+      [1,15,"Chọn một phương án đúng trong các phương án sau:",["Máy Turing gồm một đầu đọc ghi, một bộ xử lý trung tâm, và một băng ghi","Máy Turing gồm một bộ điều khiển trạng thái hữu hạn, một băng ghi, và một đầu đọc ghi","Máy Turing gồm một băng ghi (tape) và một bộ xử lý trung tâm","Máy Turing gồm một bộ xử lý trung tâm và một cơ cấu lưu trữ gồm các IC nhớ"],1],
+      [1,16,"Theo nguyên lý Von Neumann, đơn vị điều khiển CU thực hiện lệnh theo các bước",["Nhận lệnh từ chương trình, giải mã và thực hiện lệnh một cách ngẫu nhiên","Nhận lệnh từ chương trình, giải mã và thực hiện lệnh một cách tuần tự","Nhận lệnh từ bộ nhớ, giải mã và thực hiện lệnh một cách ngẫu nhiên","Nhận lệnh từ bộ nhớ, giải mã và thực hiện lệnh một cách tuần tự"],3],
+      [1,17,"Theo nguyên lý Von Neumann, để thay đổi thứ tự các lệnh được thực hiện, ta chỉ cần:",["Thay đổi nội dung thanh ghi con trỏ lệnh bằng địa chỉ lệnh cần thực hiện tiếp","Thay đổi nội dung thanh ghi mảng mã lệnh","Thay đổi nội dung thanh ghi mảng dữ liệu","Thay đổi nội dung trong vùng nhớ chứa địa chỉ chương trình đang thực hiện"],0],
+      [1,18,"Thế hệ máy tính thứ ba được gọi là thế hệ",["Máy tính dùng transistor","Máy tính dùng vi mạch SSI, MSI, LSI","Máy tính dùng vi mạch ULSI, SoC","Máy tính dùng đèn điện tử chân không"],1],
+      [1,19,"Người ta đánh giá sự phát triển của máy tính điện tử số qua các giai đoạn dựa vào tiêu chí nào trong các tiêu chí sau đây?",["Chức năng của máy tính","Tốc độ tính toán của máy tính","Cả 3 tiêu chí trên","Mức độ tích hợp của các vi mạch điện tử trong máy tính"],2],
+      [1,20,"Phát biểu nào sau đây là sai?",["Tập lệnh là tập hợp các chuỗi số nhị phân mã hoá cho các thao tác mà máy tính có thể thực hiện","Các kiểu dữ liệu là các kiểu dữ liệu mà máy tính có thể xử lý","Kiến trúc tập lệnh của máy tính bao gồm tập lệnh, các kiểu dữ liệu và các chế độ làm việc.","Tập lệnh là tập hợp các chuỗi số nhị phân mã hoá cho các thao tác mà máy tính có thể thực hiện được đặt trong ROM"],2],
+      [1,21,"Máy tính IAS có bộ nhớ",["Chứa chương trình và dữ liệu","Chỉ chứa dữ liệu","Là đèn điện tử","Chỉ chứa chương trình"],0],
+      [1,22,"Máy tính đầu tiên ENIAC được lập trình theo phương pháp:",["Dựa trên nguyên lý Turing","Dựa trên nguyên lý von Neumann","Dựa trên nguyên lý von Neumann/Turing","Thiết lập vị trí của các chuyển mạch và các cáp nối"],3],
+      [1,23,"Phần dẻo (Firmware) trong máy tính là gì?",["Các Driver cho các thiết bị phần cứng và các mạch hỗ trợ phối ghép vào ra cho máy tính","Phần mềm được đặt vào bên trong các mạch điện tử trong quá trình sản xuất","Hệ điều hành","Phần mềm hệ thống"],1],
+      [1,24,"Chương trình là",["Một phần mềm được cài đặt trong CPU","Một dãy các lệnh nằm trong bộ nhớ để yêu cầu máy tính thực hiện công việc cụ thể.","Một dãy các lệnh được chứa trong các thanh ghi","Một dãy các lệnh được lưu trữ trong bộ nhớ ROM"],1],
+      [1,25,"Phát biểu nào sau đây là không chính xác?",["Kiến trúc tập lệnh là nghiên cứu máy tính theo cách nhìn của người lập trình.","Mỗi hình thức tổ chức máy tính mới phải đi kèm với một kiến trúc tập lệnh mới.","Kiến trúc máy tính bao gồm hai khía cạnh là kiến trúc tập lệnh (Instruction Set Architecture) và tổ chức máy tính (Computer Organization).","Tổ chức máy tính là nghiên cứu cấu trúc phần cứng của máy tính"],1],
+      [1,26,"Trong các phát biểu sau, phát biểu nào đúng?",["Phần cứng của máy tính là chương trình được cài đặt trong bộ nhớ ROM","Phần cứng của máy tính chính là bộ xử lý trung tâm","Phần cứng của máy tính bao gồm các đối tượng vật lý như: bản mạch chính, bộ nhớ RAM, ROM, đĩa cứng, màn hình","Phần cứng của máy tính bao gồm các đối tượng như: bản mạch chính, bộ nhớ RAM, bộ nhớ ROM, đĩa cứng, màn hình và chương trình được cài đặt trong ROM"],2],
+      [1,27,"Máy tính IBM-702 được ra đời năm",["1952","1955","1954","1953"],1],
+      [1,28,"Máy tính IBM-701 được ra đời năm",["1955","1952","1953","1954"],2],
+      [1,29,"Một trong các nội dung của nguyên lý Von Neumann là:",["Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo","Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất","Máy tính có thể hoạt động theo một chương trình đã được lưu trữ","Bộ nhớ máy tính không thể địa chỉ hóa được"],2],
+      [1,30,"Máy tính đầu tiên ENIAC được hoàn thành năm nào",["1946","1947","1943","1952"],0],
+      [1,31,"Phân loại máy tính theo tiêu chí mục đích sử dụng thì được phân thành các loại?",["Máy tính để bàn, máy tính xách tay, máy tính bảng, thiết bị hỗ trợ kỹ thuật số cá nhân (PDA)","Máy tính cá nhân, máy chủ, máy tính nhúng","Máy tính thế hệ thứ nhất, máy tính thế hệ thứ hai, máy tính thế hệ thứ ba, máy tính thế hệ thứ tư","Máy vi tính, máy tính nhỏ, máy tính lớn, siêu máy tính"],1],
+      [1,32,"Phát biểu nào sau đây là đúng?",["Kiến trúc tập lệnh (Instruction Set Architecture) thay đổi chậm và tổ chức máy tính (Computer Organization) thay đổi rất nhanh.","Tổ chức máy tính (Computer Organization) thay đổi theo sự thay đổi của kiến trúc tập lệnh (Instruction Set Architecture)","Kiến trúc tập lệnh (Instruction Set Architecture) thay đổi nhanh và tổ chức máy tính (Computer Organization) thay đổi chậm","Kiến trúc tập lệnh (Instruction Set Architecture) thay đổi theo sự thay đổi của tổ chức máy tính (Computer Organization)"],0],
+      [1,33,"Thế hệ máy tính thứ hai được gọi là thế hệ",["Máy tính dùng vi mạch ULSI, SoC","Máy tính dùng đèn điện tử chân không","Máy tính dùng vi mạch VLSI","Máy tính dùng transistor"],3],
+      [1,34,"Ngôn ngữ bậc cao ra đời cùng thời kỳ thế hệ máy tính nào?",["Thế hệ thứ tư: Máy tính dùng vi mạch VLSI (1980s)","Thế hệ thứ ba: Máy tính dùng vi mạch SSI, MSI và LSI (1970s)","Thế hệ thứ hai: Máy tính dùng transistor (1960s)","Thế hệ thứ nhất: Máy tính dùng đèn điện tử chân không (1950s)"],2],
+      [1,35,"Lịch sử phát triển của máy tính đến ngày nay trải qua mấy giai đoạn",["4 giai đoạn","3 giai đoạn","6 giai đoạn","5 giai đoạn"],3],
+      [1,36,"Trong các phát biểu sau, phát biểu nào thuộc nội dung của nguyên lý Von Neumann ?",["Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất","Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo","Bộ nhớ máy tính không thể địa chỉ hóa được","Máy tính sử dụng một bộ đếm chương trình để chỉ ra vị trí câu lệnh kế tiếp"],3],
+      [1,37,"Máy tính đầu tiên ENIAC có",["10000 đèn điện tử và 1000 rơle","12000 đèn điện tử và 1000 rơle","18000 đèn điện tử và 1500 rơle","15000 đèn điện tử và 1500 rơle"],2],
+      [1,38,"Bộ vi xử lý đầu tiên Intel 4004 được ra đời vào năm",["1973","1971","1961","1960"],1],
+      [1,39,"Trong các phát biểu sau, phát biểu nào không thuộc nội dung của nguyên lý Von Neumann ?",["Máy tính sử dụng một bộ đếm chương trình để chỉ ra vị trí câu lệnh kế tiếp","Bộ nhớ của máy tính được địa chỉ hóa","Máy tính có thể hoạt động theo một chương trình đã được lưu trữ","Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo"],3],
+      [1,40,"Thế hệ máy tính thứ năm được gọi là thế hệ",["Máy tính dùng vi mạch ULSI, SoC","Máy tính dùng vi mạch SSI, MSI, LSI","Máy tính dùng vi mạch VLSI","Máy tính dùng transistor"],0],
+      [1,41,"Theo nguyên lý Von Neumann, để truy cập một khối dữ liệu, ta cần:",["Xác định nội dung của khối dữ liệu","Xác định trạng thái của khối dữ liệu","Xác định địa chỉ và trạng thái của khối dữ liệu","Xác định địa chỉ của khối dữ liệu"],3],
+      [1,42,"Các thành phần cơ bản của một máy tính gồm:",["Bộ nhớ, CPU và thiết bị ngoại vi","Bộ nhớ, CPU, khối phối ghép vào ra và thiết bị ngoại vi","Bộ nhớ, CPU và BUS","Bộ nhớ, CPU, BUS, bộ phối ghép vào ra và thiết bị ngoại vi"],3],
+
+      // ==================== CHƯƠNG 2: HỆ THỐNG MÁY TÍNH (153 CÂU) ====================
+      [2,1,"Số thập phân -127(10) tương ứng với số nhị phân có dấu, 8 bit (mã bù 2) nào sau đây:",["Không thể biểu diễn được","1000 0001(2)","1000 0000(2)","1111 1111(2)"],1],
+      [2,2,"Trong hệ đếm thập lục phân (Hexa) số 5CD7(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["23511(10)","23767(10)","23719(10)","23725(10)"],1],
+      [2,3,"Số nhị phân 1100 1011 1101(2) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["DBC(16)","CDB(16)","CBD(16)","BDC(16)"],2],
+      [2,4,"Tổng hai số nhị phân không dấu, 8 bit 0101 0101(2) và 0110 1001(2) bằng số nhị phân nào trong các số sau:",["1011 1010(2)","1010 1000(2)","1011 1110(2)","1001 1000(2)"],2],
+      [2,5,"Trong số dấu chấm động biểu diễn dạng 80 bit trong máy tính, thành phần số mũ có độ dài bao nhiêu bit?",["14 bit","13 bit","16 bit","15 bit"],3],
+      [2,6,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng kép mở rộng (double-extended) có độ dài:",["80 bit","64 bit","32 bit","16 bit"],0],
+      [2,7,"Bộ mã ASCII mở rộng gồm bao nhiêu kí tự?",["256","512","1024","128"],0],
+      [2,8,"Trong hệ thống truyền dẫn thông tin của máy tính chia theo chức năng của bus, có các loại bus nào?",["Có 3 loại bus là: bus dữ liệu; bus địa chỉ; bus đa năng (có thể vừa dùng làm bus địa chỉ vừa dùng làm bus dữ liệu).","Có 3 loại bus là: bus song song; bus nối tiếp; bus bán song song.","Có 3 loại bus là: bus bên trong bộ vi xử lý; bus của bộ nhớ chính; bus vào-ra.","Có 3 loại bus là: bus dữ liệu; bus địa chỉ; bus điều khiển."],3],
+      [2,9,"Số 1101 0011 1101(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3397(10)","3395(10)","3389(10)","3373(10)"],2],
+      [2,10,"Trong hệ nhị phân số 11001.101(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["25.375","25.625","25.750","25.875"],1],
+      [2,11,"Số 157(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["10011101(2)","10111101(2)","10001101(2)","10011111(2)"],0],
+      [2,12,"Số 222.5(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11011110.1001(2)","11011010.1000(2)","11011110.1000(2)","11011010.1001(2)"],2],
+      [2,13,"Trong số dấu chấm động biểu diễn dạng 32 bit trong máy tính, thành phần định trị có độ dài bao nhiêu bit?",["20 bit","22 bit","23 bit","21 bit"],2],
+      [2,14,"Trong biểu diễn máy tính đối với các số nguyên có dấu phép cộng cho kết quả sai khi:",["Cộng hai số hạng cùng dấu cho tổng là số trái dấu với hai số hạng","Cộng hai số hạng khác dấu","Cộng hai số hạng dương cho tổng là số âm","Cộng hai số hạng âm cho tổng là số dương"],0],
+      [2,15,"Bộ đếm chương trình PC (Program Counter) sẽ tự động tăng để trỏ sang lệnh kế tiếp:",["Sau khi lệnh được nạp vào thanh ghi lệnh IR (Instruction Register).","Sau khi CU giải mã lệnh đã được nhận vào thanh ghi lệnh IR (Instruction Register).","Trước khi lệnh được nạp vào thanh ghi lệnh IR (Instruction Register).","Sau khi CU phát tín hiệu điều khiển thực hiện thao tác mà lệnh yêu cầu."],0],
+      [2,16,"Số 277(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["100001001(2)","100101011(2)","100011011(2)","100010101(2)"],3],
+      [2,17,"Mã BCD là gì?",["Mã sử dụng các bit nhị phân để biểu diễn các kí tự ASCII","Mã sử dụng các bit nhị phân để biểu diễn các chữ số hexa","Mã sử dụng các bit nhị phân để biểu diễn các chữ số hệ bát phân","Mã sử dụng các bit nhị phân để biểu diễn các chữ số hệ thập phân"],3],
+      [2,18,"Trong số dấu chấm động biểu diễn dạng 64 bit trong máy tính, thành phần định dấu có độ dài bao nhiêu bit?",["3 bit","2 bit","1 bit","0 bit"],2],
+      [2,19,"Hiệu hai số nhị phân không dấu, 8 bit 0110 1011(2) và 0101 0101(2) bằng số nhị phân nào trong các số sau:",["0001 1010(2)","0010 0110(2)","0001 0110(2)","0010 1010(2)"],2],
+      [2,20,"Trong số dấu chấm động biểu diễn dạng 32 bit trong máy tính, thành phần định dấu có độ dài bao nhiêu bit?",["1 bit","3 bit","2 bit","0 bit"],0],
+      [2,21,"Số nhị phân có dấu, 8 bit (mã bù 2) 1111 0011(2) tương ứng với số thập phân nào sau đây:",["-13(10)","243(10)","-115(10)","12(10)"],0],
+      [2,22,"Trong hệ đếm thập lục phân (Hexa) số 5F4B(16) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["0101 1111 0110 1011(2)","0101 1101 0100 1011(2)","0101 1111 0100 1011(2)","0101 1111 0100 1101(2)"],2],
+      [2,23,"Trong hệ nhị phân số 11101.01(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["27.75","29.25","29.75","27.25"],1],
+      [2,24,"Bộ nhớ chính (main memory) là bộ nhớ:",["HDD (Hard Disk Drive)","ROM (Read Only Memory)","FDD (Floppy Disk Drive)","RAM (Random Access Memory)"],3],
+      [2,25,"Trong các bộ phận sau, bộ phận nào không thuộc bộ xử lý trung tâm:",["Tập các thanh ghi đa năng (RF)","Đơn vị phối ghép vào ra","Khối điều khiển (CU)","Khối số học và logic (ALU)"],1],
+      [2,26,"Trong bộ xử lý trung tâm thành phần kết nối CU, ALU và các thanh ghi gọi là:",["Bus bên ngoài (external bus)","BIU (Bus Interface Unit)","BUS hệ thống (system bus)","Bus bên trong (internal bus)"],3],
+      [2,27,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép cộng 91 + 63 cho kết quả là:",["Không cho kết quả vì tràn số","Không cho kết quả vì có nhớ ra khỏi bit cao nhất","154","-102"],3],
+      [2,28,"Hiệu hai số nhị phân không dấu, 8 bit 0110 1011(2) và 0101 0111(2) bằng số nhị phân nào trong các số sau:",["0001 1000(2)","0001 0100(2)","0000 1010(2)","0000 0100(2)"],1],
+      [2,29,"Tích hai số nhị phân không dấu, 8 bit 0000 1101(2) và 0000 1011(2) bằng số nhị phân nào trong các số sau:",["1001 0111(2)","1000 1111(2)","1000 0111(2)","1010 0111(2)"],1],
+      [2,30,"Thương hai số nhị phân không dấu, 8 bit 0110 0011(2) và 0000 1101(2) có thương và số dư bằng cặp số nhị phân nào trong các cặp số sau:",["Thương: 1000(2), dư: 0111(2)","Thương: 0111(2), dư: 1000(2)","Thương: 0111(2), dư: 0111(2)","Thương: 1000(2), dư: 1000(2)"],1],
+      [2,31,"Hệ thống vào-ra (Input-Output) bao gồm",["Các thiết bị ngoại vi, các modul vào ra, đơn vị nối ghép bus","Các thiết bị ngoại vi, các modul vào ra, bus hệ thống, đơn vị nối ghép bus","Các thiết bị ngoại vi, các modul vào ra, bus hệ thống","Các thiết bị ngoại vi, các modul vào ra"],1],
+      [2,32,"Tốc độ đồng hồ hệ thống được đo bằng đơn vị gì?",["Byte","Baud","Hz","Bit/s"],2],
+      [2,33,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép trừ 67 - 91 cho kết quả là:",["Không cho kết quả vì có nhớ ra khỏi bit cao nhất","Không cho kết quả vì tràn số","-24","158"],2],
+      [2,34,"Số 227.3125(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11100001.0101(2)","11100011.0111(2)","11100001.0111(2)","11100011.0101(2)"],3],
+      [2,35,"Số 1111 0101 1010(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3950(10)","3926(10)","3930(10)","3962(10)"],2],
+      [2,36,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single), cho biểu diễn như sau: C2 82 80 00(H). Giá trị thập phân của nó là:",["-65.25","-56.25","-65.52","-56.52"],0],
+      [2,37,"Trong hệ đếm thập lục phân (Hexa) số 345F(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["13557(10)","13407(10)","13267(10)","13557(10)"],1],
+      [2,38,"Trong hệ đếm thập phân số 13779(10) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["35E7(16)","36D3(16)","35D3(16)","36E7(16)"],2],
+      [2,39,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) biểu diễn của số thực 73.625 là:",["42 93 40 00(H) Hoặc 01000010 10010011 01000000 00000000(2)","42 39 40 00(H) Hoặc 01000010 00111001 01000000 00000000(2)","24 93 40 00(H) Hoặc 00100100 10010011 01000000 00000000(2)","42 39 04 00(H) Hoặc 01000010 10010011 00000100 00000000(2)"],0],
+      [2,40,"Trong hệ đếm thập lục phân (Hexa) số 5B7D(16) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["0101 1011 0111 1101(2)","0101 1011 1011 1101(2)","0101 1011 0111 1011(2)","0101 1101 0111 1101(2)"],0],
+      [2,41,"Các kiểu ngắt trong máy tính là:",["Ngắt do chia cho 0; ngắt do tràn số; ngắt do lỗi RAM; ngắt do lỗi thiết bị ngoại vi; ngắt do mô-đun vào-ra phát tín hiệu ngắt đến CPU yêu cầu trao đổi dữ liệu.","Ngắt do lỗi khi thực hiện chương trình; ngắt do lỗi phần cứng; ngắt do mô-đun vào-ra phát tín hiệu ngắt đến CPU yêu cầu trao đổi dữ liệu.","Ngắt do lỗi phần mềm; ngắt do lỗi phần cứng;","Ngắt do lỗi khi thực hiện chương trình; ngắt do lỗi phần cứng"],1],
+      [2,42,"Số nhị phân 1101 0011 1001(2) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["D3E(16)","D3A(16)","E39(16)","D39(16)"],3],
+      [2,43,"Trong hệ nhị phân số 10111.10(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["23.25","25.25","25.5","23.5"],3],
+      [2,44,"Bộ nhớ chính (Main Memory)",["Chứa chương trình cần lưu trữ","Chứa tập lệnh của máy tính","Chứa các địa chỉ lệnh cần truy nhập trong chương trình của máy tính","Chứa các chương trình và dữ liệu đang được CPU sử dụng"],3],
+      [2,45,"Trong hệ đếm thập lục phân (Hexa) số 3CF5(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["13287(10)","15605(10)","13537(10)","15725(10)"],1],
+      [2,46,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép cộng -91 + 53 cho kết quả là:",["144","-38","Không cho kết quả vì tràn số","Không cho kết quả vì có nhớ ra khỏi bit cao nhất"],1],
+      [2,47,"Trong biểu diễn máy tính đối với các số nguyên có dấu phát biểu nào là sai:",["Cộng hai số khác dấu tổng luôn đúng","Cộng hai số cùng dấu tổng luôn đúng","Cộng hai số cùng dấu nếu tổng cùng dấu thì kết quả đúng","Cộng hai số cùng dấu nếu tổng khác dấu thì kết quả sai"],1],
+      [2,48,"Chu trình thực hiện lệnh của máy tính gồm",["3 bước chính (nạp lệnh, giải mã lệnh, thực hiện lệnh)","2 bước chính (nhận lệnh, thực hiện lệnh)","4 bước chính (lấy địa chỉ lệnh, nạp mã lệnh, giải mã lệnh, thực hiện lệnh)","5 bước chính (lấy địa chỉ lệnh, nạp mã lệnh, giải mã lệnh, thực hiện lệnh, kết thúc lệnh)"],1],
+      [2,49,"Tốc độ của bộ xử lý",["Được đánh giá gián tiếp thông qua tần số xung nhịp của bộ xử lý","Được đánh giá chính xác thông qua tần số của xung nhịp của bộ xử lý","Được đánh giá gián tiếp thông qua số lệnh được thực hiện trong 1 giây của bộ xử lý","Được đánh giá trực tiếp thông qua tần số xung nhịp của bộ xử lý"],0],
+      [2,50,"Số 267(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["100101011(2)","100101011(2)","101001011(2)","100001011(2)"],3],
+      [2,51,"Số thập phân -105(10) tương ứng với số nhị phân có dấu, 8 bit (mã bù 2) nào sau đây:",["1001 0111(2)","1110 1001(2)","1001 0110(2)","Không thể biểu diễn được"],0],
+      [2,52,"Số 254.1875(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11101110.0011(2)","11111111.0101(2)","11110110.0101(2)","11111110.0011(2)"],3],
+      [2,53,"Số 234(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11100010(2)","10101010(2)","11101010(2)","11101000(2)"],2],
+      [2,54,"Trong số dấu chấm động biểu diễn dạng 32 bit trong máy tính, thành phần định dấu có độ dài bao nhiêu bit?",["2 bit","0 bit","1 bit","3 bit"],2],
+      [2,55,"Số 202.375(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11000010.1110(2)","11000010.0110(2)","11001010.0100(2)","11001010.0110(2)"],3],
+      [2,56,"Trong số dấu chấm động biểu diễn dạng 64 bit trong máy tính, thành phần số mũ có độ dài bao nhiêu bit?",["8 bit","9 bit","11 bit","10 bit"],2],
+      [2,57,"Trong hệ đếm thập phân số 15948(10) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["3D6C(16)","3EC4(16)","3E4C(16)","3D4C(16)"],2],
+      [2,58,"Trong hệ đếm thập lục phân (Hexa) số 5E8F(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["24463(10)","24447(10)","24461(10)","24207(10)"],3],
+      [2,59,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) các bit dành cho các trường (S+E+M) là:",["1+9+22","1+8+23","1+10+21","1+11+20"],1],
+      [2,60,"Số nhị phân có dấu, 8 bit (mã bù 2) 1011 1011(2) tương ứng với số thập phân nào sau đây:",["59(10)","-69(10)","-59(10)","187(10)"],1],
+      [2,61,"Số 1110 1111 1011(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3835(10)","3861(10)","3855(10)","3857(10)"],0],
+      [2,62,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép trừ (-67) - 91 cho kết quả là:",["98","-158","Không cho kết quả vì tràn số","Không cho kết quả vì có nhớ ra khỏi bit cao nhất"],0],
+      [2,63,"Thương hai số nhị phân không dấu, 8 bit 0110 1011(2) và 0000 1011(2) có thương và số dư bằng cặp số nhị phân nào trong các cặp số sau:",["Thương: 1000(2), dư: 0111(2)","Thương: 1001(2), dư: 0111(2)","Thương: 1001(2), dư: 1000(2)","Thương: 1000(2), dư: 1001(2)"],2],
+      [2,64,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single), cho biểu diễn như sau: C2 BF 00 00(H). Giá trị thập phân của nó là:",["-95.5","-59.5","-95.25","-59.25"],0],
+      [2,65,"Hiệu hai số nhị phân không dấu, 8 bit 0110 0011(2) và 0101 0101(2) bằng số nhị phân nào trong các số sau:",["0000 1010(2)","0001 1110(2)","0000 1110(2)","0001 1010(2)"],2],
+      [2,66,"Hiệu hai số nhị phân không dấu, 8 bit 0110 1001(2) và 0100 1101(2) bằng số nhị phân nào trong các số sau:",["0001 1010(2)","0000 1110(2)","0001 1100(2)","0000 110(2)"],2],
+      [2,67,"Tích hai số nhị phân không dấu, 8 bit 0000 1110(2) và 0000 1010(2) bằng số nhị phân nào trong các số sau:",["1010 1100(2)","1010 0100(2)","1000 1100(2)","1000 0100(2)"],2],
+      [2,68,"Trong hệ thống truyền dẫn thông tin của máy tính chia theo phân cấp tốc độ bus trong máy tính, có các loại bus nào?",["Có 3 loại bus là: bus dữ liệu; bus địa chỉ; bus đa năng (có thể vừa dùng làm bus địa chỉ vừa dùng làm bus dữ liệu)","Có 3 loại bus là: bus song song; bus nối tiếp; bus bán song song.","Có 3 loại bus là: bus dữ liệu; bus địa chỉ; bus điều khiển.","Có 3 loại bus là: bus bên trong bộ vi xử lý; bus của bộ nhớ chính; bus vào-ra."],3],
+      [2,69,"Trong các bộ phận sau, bộ phận nào không thuộc bộ xử lý trung tâm:",["Khối số học và logic","Khối điều khiển để thi hành lệnh một cách tuần tự và tác động lên các mạch chức năng nhằm thi hành lệnh.","Tập các thanh ghi đa năng","Bộ nhớ trong"],3],
+      [2,70,"Thông tin được lưu trữ và truyền bên trong máy tính dưới dạng:",["Kết hợp chữ cái và chữ số","Nhị phân","Mã ASCII","Thập phân"],1],
+      [2,71,"Số 1101 1011 1000(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3510(10)","3512(10)","3516(10)","3508(10)"],1],
+      [2,72,"Tổng hai số nhị phân không dấu, 8 bit 0101 1101(2) và 0110 1011(2) bằng số nhị phân nào trong các số sau:",["1100 1000(2)","1110 0000(2)","1101 0000(2)","1001 1000(2)"],0],
+      [2,73,"Số 1010 0011 1101(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["2621(10)","2651(10)","2623(10)","2653(10)"],0],
+      [2,74,"Trong hệ nhị phân số 11101.11(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["29,65","26,65","29,75","26,75"],2],
+      [2,75,"Mã BCD biểu diễn mỗi chữ số thập phân bằng bao nhiêu bit?",["4 bit","3 bit","6 bit","8 bit"],0],
+      [2,76,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) biểu diễn của số thực -53.125 là:",["2C E0 A0 00(H) Hoặc 00101100 11100000 10100000 00000000(2)","C2 54 80 00(H) Hoặc 11000010 01010100 10000000 00000000(2)","C2 00 A0 00(H) Hoặc 11000010 00000000 10100000 00000000(2)","C2 00 80 00(H) Hoặc 11000010 00000000 10000000 00000000(2)"],1],
+      [2,77,"Bộ mã ASCII chuẩn gồm các kí tự được mã hóa bằng bao nhiêu bit?",["8 bit","6 bit","9 bit","7 bit"],3],
+      [2,78,"Một bộ vi xử lý với mỗi thao tác thực hiện cần mất trung bình 4 chu kỳ tần số. Biết bộ xử lý có xung nhịp 2GHz, vậy mỗi thao tác máy sẽ mất số thời gian thực hiện là:",["2,0ns","4,0ns","0,5ns","1,0ns"],0],
+      [2,79,"Trong các bộ phận sau, bộ phận nào không thuộc bộ xử lý trung tâm:",["Tập các thanh ghi đa năng","BUS kết nối hệ thống (system BUS)","Khối số học và logic","Khối điều khiển"],1],
+      [2,80,"Tích hai số nhị phân không dấu, 8 bit 0000 0110(2) và 0000 1011(2) bằng số nhị phân nào trong các số sau:",["1001000(2)","0100 0010(2)","0101 0000(2)","1010110(2)"],1],
+      [2,81,"Tổng hai số nhị phân không dấu, 8 bit 0101 0111(2) và 0110 1011(2) bằng số nhị phân nào trong các số sau:",["1000 1000(2)","1001 1000(2)","1001 0000(2)","1100 0010(2)"],3],
+      [2,82,"Trong số dấu chấm động biểu diễn dạng 32 bit trong máy tính, thành phần số mũ có độ dài bao nhiêu bit?",["7 bit","9 bit","6 bit","8 bit"],3],
+      [2,83,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng kép (double) các bit dành cho các trường (S+E+M) là:",["1+10+52","1+11+64","1+11+52","1+15+48"],2],
+      [2,84,"Số thập phân -54(10) tương ứng với số nhị phân có dấu, 8 bit (mã bù 2) nào sau đây:",["1100 1001(2)","1100 1010(2)","Không thể biểu diễn được","0011 0110(2)"],1],
+      [2,85,"Tổng hai số nhị phân không dấu, 8 bit 0101 0101(2) và 0110 1011(2) bằng số nhị phân nào trong các số sau:",["1001 0000(2)","1000 1000(2)","1010 0000(2)","1100 0000(2)"],3],
+      [2,86,"Số 186.875(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["10111010.1101(2)","10111010.1110(2)","10101010.1110(2)","10101010.1101(2)"],1],
+      [2,87,"Số 1110 0011 1100(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3644(10)","3676(10)","3640(10)","3670(10)"],0],
+      [2,88,"Số 239.6875(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11101111.1011(2)","11101111.1111(2)","11100111.1011(2)","11100111.1111(2)"],0],
+      [2,89,"Trong hệ đếm thập lục phân (Hexa) số 5F4B(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["24395(10)","24139(10)","24397(10)","24141(10)"],0],
+      [2,90,"Trong số dấu chấm động biểu diễn dạng 80 bit trong máy tính, thành phần định trị có độ dài bao nhiêu bit?",["62 bit","65 bit","64 bit","63 bit"],2],
+      [2,91,"Số nhị phân 1010 0011 1101(2) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["A3E(16)","B3D(16)","A5D(16)","A3D(16)"],3],
+      [2,92,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) biểu diễn của số thực 101.25 là:",["24 CA 00 00(H) Hoặc 00100100 11001010 00000000 00000000(2)","42 CA 00 00(H) Hoặc 01000010 11001010 00000000 00000000(2)","42 CA 80 00(H) Hoặc 01000010 11001010 10000000 00000000(2)","42 AC 80 00(H) Hoặc 01000010 10101100 10000000 00000000(2)"],1],
+      [2,93,"Trong hệ nhị phân số 10101.11(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["21.65","23.75","21.75","23.65"],2],
+      [2,94,"Trong hệ nhị phân số 11001.10(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["27.75","25.50","27.25","25.75"],1],
+      [2,95,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit nguyên lý của phép trừ là:",["Đổi số bị trừ và số trừ sang số dương; thực hiện phép trừ hai số dương; lấy dấu của kết quả theo dấu của số bị trừ.","Đổi số bị trừ và số trừ sang số dương; thực hiện phép trừ hai số dương; lấy dấu của kết quả theo dấu của số trừ.","Đổi số bị trừ và số trừ sang số dương; thực hiện phép trừ hai số dương; lấy dấu của kết quả theo dấu của số bị trừ hoặc số trừ tùy thuộc vào độ lớn giữa chúng","Đổi dấu của số trừ rồi thực hiện phép cộng giữa hai số nguyên có dấu."],3],
+      [2,96,"Hiệu hai số nhị phân không dấu, 8 bit 0110 1001(2) và 0101 0101(2) bằng số nhị phân nào trong các số sau:",["0001 1010(2)","0000 1011(2)","0000 1100(2)","0001 0100(2)"],3],
+      [2,97,"Trong hệ đếm thập lục phân (Hexa) số 34F5(16) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["0011 0100 1111 0101(2)","0011 1000 1110 0101(2)","0011 0101 1111 0101(2)","0011 0100 1011 0101(2)"],0],
+      [2,98,"Bộ mã ASCII mở rộng gồm các kí tự được mã hóa bằng bao nhiêu bit?",["8 bit","9 bit","6 bit","7 bit"],0],
+      [2,99,"Số 227(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11100011(2)","10100011(2)","11000011(2)","11100001(2)"],0],
+      [2,100,"Trong hệ đếm nhị phân, giá trị của mỗi con số phụ thuộc vào:",["Bản thân chữ số đó và vị trí của nó","Bản thân chữ số đó","Vị trí của nó","Mối quan hệ với các chữ số trước và sau nó"],0],
+      [2,101,"Mỗi module vào – ra có",["Có ít nhất hai cổng vào – ra (I/O Port)","Có một hoặc một vài cổng vào – ra (I/O Port)","Có không quá 6 cổng vào – ra (I/O Port)","Một cổng vào – ra (I/O Port) duy nhất"],1],
+      [2,102,"Bộ nhớ đệm (Cache Memory)",["Là bộ nhớ DRAM","Là bộ nhớ SRAM","Là bộ nhớ không thể thiếu trong máy tính","Là bộ nhớ PROM"],1],
+      [2,103,"Số thập phân -129(10) tương ứng với số nhị phân có dấu, 8 bit (mã bù 2) nào sau đây:",["1000 0001(2)","0111 1111(2)","1111 1111(2)","Không thể biểu diễn được"],1],
+      [2,104,"Trong hệ đếm thập lục phân (Hexa) số 34F5(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["15459(10)","13267(10)","15775(10)","13557(10)"],3],
+      [2,105,"Tích hai số nhị phân không dấu, 8 bit 0000 1101(2) và 0000 1010(2) bằng số nhị phân nào trong các số sau:",["1000 0110(2)","1010 0110(2)","1000 0010(2)","1001 0010(2)"],2],
+      [2,106,"Thương hai số nhị phân không dấu, 8 bit 0101 0111(2) và 0000 1011(2) có thương và số dư bằng cặp số nhị phân nào trong các cặp số sau:",["Thương: 0111(2), dư: 0111(2)","Thương: 1010(2), dư: 1010(2)","Thương: 1010(2), dư: 0111(2)","Thương: 0111(2), dư: 1010(2)"],3],
+      [2,107,"Có mấy loại tín hiệu điều khiển trong kết nối module nhớ?",["Có 3 loại tín hiệu điều khiển là đọc, ghi và ngắt (Read/Write/Interrupt)","Có 2 loại tín hiệu điều khiển là đọc và ghi (Read/Write)","Có 2 loại tín hiệu điều khiển là vào và ra (Input/Output)","Có 3 loại tín hiệu điều khiển là vào, ra và ngắt (Input/Output/Interrupt)"],1],
+      [2,108,"Trong hệ thống truyền dẫn thông tin của máy tính chia theo phương thức hoạt động của bus trong máy tính, có các loại bus nào?",["Có 2 loại bus là: bus một chiều; bus hai chiều","Có 3 loại bus là: bus dữ liệu; bus địa chỉ; bus điều khiển.","Có 3 loại bus là: bus song song; bus nối tiếp; bus bán song song.","Có 2 loại bus là: bus đồng bộ; bus không đồng bộ"],3],
+      [2,109,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) có độ dài:",["80 bit","64 bit","32 bit","16 bit"],2],
+      [2,110,"Số 247(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11010111(2)","11100111(2)","10001011(2)","11110111(2)"],3],
+      [2,111,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép cộng (-39) + (-42) cho kết quả là:",["Không cho kết quả vì tràn số","-81","Không cho kết quả vì có nhớ ra khỏi bit cao nhất","81"],1],
+      [2,112,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single), cho biểu diễn như sau: 42 15 00 00(H). Giá trị thập phân của nó là:",["37.52","73.25","37.25","73.52"],2],
+      [2,113,"Mã EBCDIC biểu diễn mỗi kí tự bằng bao nhiêu bit?",["5 bit","7 bit","8 bit","9 bit"],2],
+      [2,114,"Trong hệ đếm thập phân số 15078(10) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["3EB7(16)","3BE7(16)","3AE6(16)","3EA6(16)"],2],
+      [2,115,"Số 1001 1111 1001(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["2553(10)","2537(10)","2425(10)","2557(10)"],0],
+      [2,116,"Bộ nhớ nào sau đây là bộ nhớ trong của máy tính",["ROM, RAM, Cache","ROM, RAM, Cache, Bộ nhớ từ","ROM, RAM, Cache, HDD","Các loại bộ nhớ bán dẫn"],0],
+      [2,117,"Trong các bộ phận sau, bộ phận nào thuộc bộ xử lý trung tâm:",["Đơn vị phối ghép vào ra","Tập các thanh ghi đa năng","Bộ nhớ trong","Khối điều khiển Bus hệ thống"],1],
+      [2,118,"Tích hai số nhị phân không dấu, 8 bit 0000 1110(2) và 0000 1011(2) bằng số nhị phân nào trong các số sau:",["1001 1010(2)","1001 0010(2)","1010 1010(2)","1000 0110(2)"],0],
+      [2,119,"Tổng hai số nhị phân không dấu, 8 bit 0100 1101(2) và 0110 1001(2) bằng số nhị phân nào trong các số sau:",["1000 1000(2)","1011 0110(2)","1010 0000(2)","1001 0010(2)"],1],
+      [2,120,"Trong số dấu chấm động biểu diễn dạng 64 bit trong máy tính, thành phần định trị có độ dài bao nhiêu bit?",["50 bit","52 bit","51 bit","53 bit"],1],
+      [2,121,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single) biểu diễn của số thực -119.5 là:",["2C 00 00 00(H) Hoặc 00101100 00000000 00000000 00000000(2)","2C EF 00 00(H) Hoặc 00101100 11101111 00000000 00000000(2)","C2 E0 00 00(H) Hoặc 11000010 11100000 00000000 00000000(2)","C2 EF 00 00(H) Hoặc 11000010 11101111 00000000 00000000(2)"],3],
+      [2,122,"Số thập phân -29(10) tương ứng với số nhị phân có dấu, 8 bit (mã bù 2) nào sau đây:",["1110 0011(2)","1110 0010(2)","Không thể biểu diễn được","1001 1101(2)"],0],
+      [2,123,"Tổng hai số nhị phân không dấu, 8 bit 0101 0101(2) và 0110 0011(2) bằng số nhị phân nào trong các số sau:",["1001 1000(2)","1000 1000(2)","1011 1000(2)","1100 0000(2)"],2],
+      [2,124,"Số 154.9375(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["1001 1010.0111(2)","1001 1010.1111(2)","1011 1010.1111(2)","1011 1010.0111(2)"],1],
+      [2,125,"Số 1100 1011 1100(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3264(10)","3260(10)","3228(10)","3224(10)"],1],
+      [2,126,"Số 199.5625(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["11000111.1011(2)","11000101.1011(2)","11000101.1001(2)","11000111.1001(2)"],3],
+      [2,127,"Trong hệ đếm thập lục phân (Hexa) số 5B7D(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["23677(10)","23421(10)","23419(10)","23165(10)"],1],
+      [2,128,"Trong số dấu chấm động biểu diễn dạng 80 bit trong máy tính, thành phần định dấu có độ dài bao nhiêu bit?",["0 bit","3 bit","1 bit","2 bit"],2],
+      [2,129,"Số nhị phân 1110 0011 1100(2) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["D3E(16)","C3E(16)","E3C(16)","E3D(16)"],2],
+      [2,130,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng đơn (single), cho biểu diễn như sau: 42 22 80 00(H). Giá trị thập phân của nó là:",["-40.625","-40.25","40.25","40.625"],3],
+      [2,131,"Trong hệ nhị phân số 10101.01(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["21,25","21.75","23.75","23.25"],0],
+      [2,132,"Trong hệ nhị phân số 11001.011(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["27.625","29.675","25.375","29.325"],2],
+      [2,133,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng kép (double) có độ dài:",["80 bit","16 bit","32 bit","64 bit"],3],
+      [2,134,"Hiệu hai số nhị phân không dấu, 8 bit 0110 1011(2) và 0101 1101(2) bằng số nhị phân nào trong các số sau:",["0001 0100(2)","0000 1010(2)","0000 1110(2)","0001 1010(2)"],2],
+      [2,135,"Trong hệ đếm thập lục phân (Hexa) số 3CF5(16) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["0011 1101 1111 0101(2)","0011 1100 1111 0101(2)","0011 1100 1101 0101(2)","0011 1100 1111 0111(2)"],1],
+      [2,136,"Trong biểu diễn máy tính đối với các số nguyên có dấu, 8 bit phép cộng (-73) + (-86) cho kết quả là",["-159","97","Không cho kết quả vì tràn số","Không cho kết quả vì có nhớ ra khỏi bit cao nhất"],1],
+      [2,137,"Số 218(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["10011010(2)","11010010(2)","11001010(2)","11011010(2)"],3],
+      [2,138,"Theo chuẩn IEEE754/85 số thực dấu phẩy động có các dạng",["32 bit; 44 bit; 64 bit; 72 bit","32 bit; 40 bit; 64 bit; 80 bit","32 bit; 44 bit; 64 bit; 80 bit","32 bit; 44 bit; 60 bit; 80 bit"],2],
+      [2,139,"Hãy cho biết phát biểu chính xác:",["Mỗi cổng vào ra được đánh một địa chỉ duy nhất và không thay đổi sau mỗi lần khởi động máy tính","Mỗi modul vào ra có thể được đánh địa chỉ hoặc có thể không được đánh địa chỉ","Mỗi cổng vào ra được đánh một địa chỉ duy nhất nhưng sẽ bị thay đổi sau mỗi lần khởi động máy tính","Mỗi modul vào ra được đánh một địa chỉ duy nhất"],0],
+      [2,140,"Bộ nhớ đệm (Cache Memory) thường được chia thành",["2 mức","3 mức","1 mức","4 mức"],1],
+      [2,141,"Số nhị phân có dấu, 8 bit (mã bù 2) 1110 0010(2) tương ứng với số thập phân nào sau đây:",["-30(10)","-98(10)","226(10)","29(10)"],0],
+      [2,142,"Trong hệ đếm thập lục phân (Hexa) số 44C5(16) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["15875(10)","18459(10)","17605(10)","15577(10)"],2],
+      [2,143,"Thương hai số nhị phân không dấu, 8 bit 0110 1011(2) và 0000 1101(2) có thương và số dư bằng cặp số nhị phân nào trong các cặp số sau:",["Thương: 1000(2), dư: 0011(2)","Thương: 1001(2), dư: 0011(2)","Thương: 1000(2), dư: 0010(2)","Thương: 1001(2), dư: 0010(2)"],0],
+      [2,144,"Thương hai số nhị phân không dấu, 8 bit 0101 0111(2) và 0000 1011(2) có thương và số dư bằng cặp số nhị phân nào trong các cặp số sau:",["Thương: 1001(2), dư: 0110(2)","Thương: 0111(2), dư: 0110(2)","Thương: 0110(2), dư: 1001(2)","Thương: 1001(2), dư: 0111(2)"],1],
+      [2,145,"Có mấy loại tín hiệu điều khiển trong kết nối module vào/ra?",["Có 4 loại tín hiệu điều khiển là đọc, ghi, ngắt, và tín hiệu điều khiển thiết bị ngoại vi (Read/Write/Interrupt/I/O device control signal)","Có 3 loại tín hiệu điều khiển là đọc, ghi và ngắt (Read/Write/Interrupt)","Có 3 loại tín hiệu điều khiển là vào, ra và ngắt (Input/Output/Interrupt)","Có 4 loại tín hiệu điều khiển là vào, ra, ngắt, và tín hiệu điều khiển thiết bị ngoại vi (Input/Output/Interrupt/I/O device control signal)"],0],
+      [2,146,"Việc trao đổi dữ liệu giữa thiết bị ngoại vi và máy tính được thực hiện qua:",["Thanh ghi cờ","Một thanh ghi điều khiển","Một cổng","Thanh ghi AX"],2],
+      [2,147,"Đối với chuẩn IEEE 754/85 về biểu diễn số thực dạng kép mở rộng (double-extended) các bit dành cho các trường (S+E+M) là:",["1+10+64","1+14+65","1+17+62","1+15+64"],3],
+      [2,148,"Số 285(10) tương ứng với giá trị nhị phân nào trong các giá trị sau đây:",["100101001(2)","100101011(2)","100011101(2)","100001011(2)"],2],
+      [2,149,"Trong biểu diễn máy tính đối với các số nguyên có dấu phát biểu nào là đúng:",["Trừ hai số khác dấu hiệu luôn đúng","Trừ hai số khác dấu nếu hiệu khác dấu với số bị trừ thì kết quả sai","Trừ hai số khác dấu nếu hiệu cùng dấu với số bị trừ thì kết quả đúng","Trừ hai số cùng dấu hiệu luôn đúng"],1],
+      [2,150,"Bộ mã ASCII chuẩn gồm bao nhiêu kí tự?",["1024","512","256","128"],3],
+      [2,151,"Các kí tự được bổ sung trong bộ mã ASCII mở rộng là các kí tự gì?",["Kí tự điều khiển","Kí tự chữ cái","Kí tự chữ số","Kí tự do nhà chế tạo máy tính hay người phát triển phần mềm tạo nên"],3],
+      [2,152,"Trong hệ đếm thập phân số 17275(10) tương ứng với giá trị thập lục phân (Hexa) nào trong các giá trị sau đây:",["438B(16)","437B(16)","438C(16)","437C(16)"],1],
+      [2,153,"Số 1011 0111 1011(2) tương ứng với giá trị thập phân nào trong các giá trị sau đây:",["3003(10)","2851(10)","2939(10)","2875(10)"],2],
+
+      // ==================== CHƯƠNG 3: BỘ XỬ LÝ TRUNG TÂM CPU (90 CÂU) ====================
+      [3,1,"Đối với khối điều khiển (trong CPU), chức năng nào sau đây là đúng:",["Tăng nội dung của PC để trỏ sang lệnh kế tiếp","Thực hiện phép đảo dấu","Chứa các thông tin tạm thời phục vụ cho hoạt động ở thời điểm hiện tại của CPU","Thực hiện các phép toán số học và logic"],0],
+      [3,2,"Bộ vi xử lý Intel 80186/80286 có kiến trúc là",["4-bit","32-bit","16-bit","8-bit"],2],
+      [3,3,"Các dòng máy tính nào sau đây có khả năng xử lý dấu phẩy động:",["80386","80286","80186","80486"],3],
+      [3,4,"Khối EU trong bộ vi xử lý gồm các thành phần nào?",["Bộ tính toán số học và logic (ALU) và Bộ điều khiển (CU)","Bộ tính toán số học và logic (ALU), Bộ điều khiển (CU) và hàng nhận lệnh","Bộ tính toán số học và logic (ALU) và hàng nhận lệnh","Bộ tính toán số học và logic (ALU), Bộ điều khiển (CU) và các thanh ghi (RF)"],3],
+      [3,5,"Ở mức vi kiến trúc, lệnh PUSH thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory))",["sp:=sp-1; m[sp]:=ac","m[ac]:=m[sp]; sp:=sp+1","sp:=sp-1; m[sp]:=m[ac]","ac:=m[sp]; sp:=sp+1"],0],
+      [3,6,"Bộ vi xử lý Intel 8008/8080 có kiến trúc là",["4-bit","8-bit","16-bit","32-bit"],1],
+      [3,7,"Ở mức vi kiến trúc, lệnh LODL thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["ac:=m[sp+x]","ac:=m[x]","m[x]:=ac","m[sp+x]:=ac"],0],
+      [3,8,"Xét các tín hiệu điều khiển từ bus hệ thống đến CPU, phát biểu nào sau đây là đúng:",["Tín hiệu chấp nhận ngắt","Tín hiệu xin ngắt","Tín hiệu điều khiển ghi ngăn nhớ","Tín hiệu điều khiển đọc ngăn nhớ"],1],
+      [3,9,"Bộ xử lý nhận lệnh tại:",["Bộ nhớ hoặc thiết bị ngoại vi","Thiết bị ngoại vi","Bộ xử lý trung tâm (CPU)","Bộ nhớ"],3],
+      [3,10,"Đối với cờ rỗng Zero – ZF trong thanh ghi trạng thái (trong CPU), ý nghĩa của nó là:",["Được thiết lập lên 1 khi kết quả của phép toán bằng 0","Được thiết lập lên 1 khi kết quả phép toán lớn hơn 0","Được thiết lập lên 1 khi kết quả phép toán nhỏ hơn 0","Được thiết lập lên 1 khi kết quả phép toán có nhớ"],0],
+      [3,11,"Ở mức vi kiến trúc, lệnh JPOS thực hiện thao tác (chú giải: ac (accumulator); pc (program counter); x (giá trị địa chỉ))",["if ac=0 then pc:=x","if ac <> 0 then pc:=x","if ac < 0 then pc:=x","if ac ≥ 0 then pc:=x"],3],
+      [3,12,"Xét các tín hiệu điều khiển bên trong CPU, phát biểu nào sau đây là đúng:",["Điều khiển chuyển dữ liệu từ bộ nhớ ra thiết bị ngoại vi","Điều khiển chuyển dữ liệu từ ALU ra bộ nhớ","Điều khiển chuyển dữ liệu từ thanh ghi vào ALU","Điều khiển chuyển dữ liệu từ CPU vào ALU"],2],
+      [3,13,"Đối với cờ nhớ Carry – CF trong thanh ghi trạng thái (trong CPU), phát biểu nào sau đây là đúng:",["Được thiết lập lên 1 nếu phép toán không có nhớ ra ngoài bit cao nhất","Được thiết lập lên 1 nếu phép toán có nhớ ra ngoài bit cao nhất","Đây là cờ báo tràn đối với số có dấu","Không được thiết lập lên 1 khi phép toán có nhớ ra ngoài bit cao nhất"],1],
+      [3,14,"Đối với lệnh mã máy thì toán hạng có thể là:",["Ít nhất hai toán hạng (toán hạng nguồn và toán hạng đích)","Toán hạng nguồn hoặc toán hạng đích hoặc cả hai toán hạng nguồn và toán hạng đích hoặc không có toán hạng","Chỉ toán hạng nguồn","Chỉ toán hạng đích"],1],
+      [3,15,"Đối với ngăn xếp (Stack), phát biểu nào sau đây là sai:",["Là vùng nhớ có cấu trúc FIFO (First In - First Out)","Khi cất thêm dữ liệu vào ngăn xếp, con trỏ ngăn xếp sẽ giảm","Con trỏ ngăn xếp luôn chỉ vào đỉnh ngăn xếp","Là vùng nhớ có cấu trúc LIFO (Last In - First Out)"],0],
+      [3,16,"Đối với lệnh mã máy, phát biểu nào sau đây là sai:",["Toán hạng cho biết thao tác cần thực hiện","Lệnh máy gồm 2 thành phần là mã lệnh (operation code) và toán hạng","Mã lệnh cho biết thao tác mà bộ xử lý cần thực hiện","Toán hạng cho biết nơi chứa dữ liệu cần tác động"],0],
+      [3,17,"Đối với các thanh ghi dữ liệu (trong CPU), phát biểu nào sau đây là sai:",["Cần có nhiều thanh ghi dữ liệu","Chứa các dữ liệu tạm thời hoặc các kết quả trung gian","Các thanh ghi số nguyên hoặc số dấu phẩy động","Chỉ chứa dữ liệu của vùng nhớ ngăn xếp"],3],
+      [3,18,"Xét công đoạn nhận dữ liệu của CPU thứ tự thực hiện là:",["Địa chỉ -> Ngăn nhớ -> Tập thanh ghi","Ngăn nhớ -> Tập thanh ghi -> Địa chỉ","Địa chỉ -> Tập thanh ghi -> Ngăn nhớ","Tập thanh ghi -> Địa chỉ -> Ngăn nhớ"],0],
+      [3,19,"Ở mức vi kiến trúc, lệnh SUBD thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["ac:=ac+m[sp+x]","ac:=ac-m[sp+x]","ac:=ac-m[x]","ac:=ac+m[x]"],2],
+      [3,20,"Đối với khối điều khiển (trong CPU), phát biểu nào sau đây là đúng:",["Giải mã lệnh được chuyển từ thanh ghi trạng thái đến","Không tiếp nhận tín hiệu từ thiết bị ngoại vi đến","Giải mã lệnh được chuyển từ thanh ghi lệnh đến","Tiếp nhận tín hiệu từ CPU đến"],2],
+      [3,21,"Đối với các thanh ghi (trong CPU), phát biểu nào sau đây là sai:",["Chứa các thông tin tạm thời","Người lập trình có thể thay đổi mọi nội dung của các thanh ghi","Là mức đầu tiên của hệ thống nhớ","Nằm trong bộ xử lý"],1],
+      [3,22,"Ở mức vi kiến trúc, lệnh JNZE thực hiện thao tác (chú giải: ac (accumulator); pc (program counter); x (giá trị địa chỉ))",["if ac ≥ 0 then pc:=x","if ac < 0 then pc:=x","if ac=0 then pc:=x","if ac <> 0 then pc:=x"],3],
+      [3,23,"Đối với các thanh ghi địa chỉ (trong CPU), phát biểu nào sau đây là sai:",["Thanh ghi con trỏ ngăn xếp chứa địa chỉ vùng ngăn xếp","Bộ đếm chương trình quản lý vùng lệnh","Vùng lệnh không cần thanh ghi quản lý","Thanh ghi con trỏ dữ liệu quản lý vùng dữ liệu"],2],
+      [3,24,"Chẳng hạn lệnh được chia thành 6 công đoạn và thời gian thực hiện 1 lệnh là 6T, nếu thực hiện lệnh theo kiến trúc Siêu đường ống (Superpipeline & Hyperpipeline) thì thời gian thực hiện n lệnh sẽ là bao nhiêu?",["(6*n)T","(6*n-1)T","(6+n-1)T","6(n-1)T"],2],
+      [3,25,"Xét các công đoạn thực hiện 1 lệnh của bộ xử lý, thứ tự nào là đúng",["Nhận lệnh -> Nhận dữ liệu -> Giải mã lệnh -> Xử lý dữ liệu -> Ghi dữ liệu","Nhận lệnh -> Giải mã lệnh -> Nhận dữ liệu -> Xử lý dữ liệu -> Ghi dữ liệu","Nhận dữ liệu -> Xử lý dữ liệu -> Nhận lệnh -> Giải mã lệnh -> Ghi dữ liệu","Giải mã lệnh -> Nhận dữ liệu -> Xử lý dữ liệu -> Ghi dữ liệu -> Nhận lệnh"],1],
+      [3,26,"Đối với lệnh mã máy gồm 1 toán hạng, phát biểu nào sau đây là đúng:",["Toán hạng được chỉ ra trong lệnh là toán hạng đích","Toán hạng được chỉ ra trong lệnh là toán hạng nguồn","Toán hạng được chỉ ra trong lệnh là toán hạng ngầm định","Một toán hạng được chỉ ra trong lệnh có thể là toán hạng nguồn hoặc có thể là toán hạng đích và toán hạng còn lại là toán hạng ngầm định"],2],
+      [3,27,"Đối với các thanh ghi (trong CPU), phát biểu nào sau đây là đúng:",["Thanh ghi chứa chương trình phần mềm máy tính","Có hai loại thanh ghi (thanh ghi lập trình được và thanh ghi không lập trình được)","Mọi thanh ghi đều không lập trình được","Mọi thanh ghi đều có thể lập trình được"],1],
+      [3,28,"Bộ vi xử lý Intel Celeron có kiến trúc là",["64-bit","8-bit","16-bit","32-bit"],3],
+      [3,29,"Chức năng của bộ vi xử lý trong máy tính là gì?",["Điều khiển hoạt động của các thiết bị ngoại vi","Đọc dữ liệu từ các thiết bị ngoại vi và ghi vào bộ nhớ","Đọc dữ liệu từ bộ nhớ, xử lý theo từng câu lệnh và ghi kết quả vào bộ nhớ hay thiết bị ngoại vi","Đọc dữ liệu từ bộ nhớ và ghi vào các thiết bị ngoại vi"],2],
+      [3,30,"Đặc điểm nào sau đây không phải là đặc điểm của các máy tính RISC:",["Số lệnh ít","Các lệnh có chiều dài cố định","Thời gian thực hiện lệnh là một chu kỳ máy","Nhiều cách thực hiện lệnh thông qua nhiều chế độ địa chỉ"],3],
+      [3,31,"Đối với khối điều khiển (trong CPU), chức năng nào sau đây là sai:",["Nhận các tín hiệu yêu cầu từ bus hệ thống và xử lý chúng","Nhận lệnh từ bộ nhớ đưa vào thanh ghi lệnh","Phát ra các tín hiệu điều khiển thực hiện lệnh","Xử lý các phép toán logic"],3],
+      [3,32,"Bộ vi xử lý Intel 80386/80486 có kiến trúc là",["8-bit","16-bit","32-bit","64-bit"],2],
+      [3,33,"Đối với thanh ghi trạng thái (trong CPU), phát biểu nào sau đây là đúng:",["Chỉ chứa các cờ phép toán","Chứa các cờ điều khiển","Không chứa các cờ phép toán","Không chứa các cờ điều khiển"],1],
+      [3,34,"Đối với thanh ghi con trỏ ngăn xếp SP - Stack Pointer (trong CPU), phát biểu nào sau đây là sai:",["Con trỏ ngăn xếp luôn chỉ vào đáy của ngăn xếp","Con trỏ ngăn xếp chứa địa chỉ của ngăn nhớ đỉnh ngăn xếp","Khi cất thêm một dữ liệu vào ngăn xếp, con trỏ ngăn xếp sẽ giảm","Khi lấy một dữ liệu ra khỏi ngăn xếp, con trỏ ngăn xếp sẽ tăng"],0],
+      [3,35,"Ở mức vi kiến trúc, lệnh LODD thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["m[sp+x]:=ac","ac:=m[sp+x]","m[x]:=ac","ac:=m[x]"],3],
+      [3,36,"Ở mức vi kiến trúc, lệnh JNEG thực hiện thao tác (chú giải: ac (accumulator); pc (program counter); x (giá trị địa chỉ))",["if ac < 0 then pc:=x","if ac ≥ 0 then pc:=x","if ac=0 then pc:=x","if ac <> 0 then pc:=x"],0],
+      [3,37,"Ở mức vi kiến trúc, lệnh ADDL thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["ac:=ac-m[x]","ac:=ac+m[x]","ac:=ac-m[sp+x]","ac:=ac+m[sp+x]"],3],
+      [3,38,"Đối với lệnh mã máy gồm 3 toán hạng, phát biểu nào sau đây là đúng:",["Hai toán hạng đích, một toán hạng nguồn","Ba toán hạng đích","Ba toán hạng nguồn","Hai toán hạng nguồn, một toán hạng đích"],3],
+      [3,39,"Bộ xử lý nhận dữ liệu tại:",["Bộ nhớ hoặc thiết bị ngoại vi","Bộ nhớ","Thiết bị ngoại vi","Bộ xử lý trung tâm (CPU)"],0],
+      [3,40,"Đối với khối tính toán số học và logic - ALU (trong CPU), phát biểu nào sau đây là đúng:",["Thực hiện các phép toán số học","Thực hiện các phép toán số học và thực hiện các phép toán logic","Thực hiện các phép toán logic","Không thực hiện các phép toán quay bit"],1],
+      [3,41,"Xét công đoạn nhận lệnh của CPU thứ tự thực hiện là:",["Bộ nhớ -> Bộ đếm chương trình -> Thanh ghi lệnh","Bộ nhớ -> Thanh ghi lệnh -> Bộ đếm chương trình","Bộ đếm chương trình -> Bộ nhớ -> Thanh ghi lệnh","Bộ đếm chương trình -> Thanh ghi lệnh -> Bộ nhớ"],2],
+      [3,42,"Đối với cờ tràn Overflow – OF trong thanh ghi trạng thái (trong CPU), phát biểu nào sau đây là đúng:",["Được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả có dấu ngược lại","Được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả âm","Được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả cùng dấu","Đây là cờ báo tràn đối với số không dấu"],0],
+      [3,43,"Đặc điểm nào sau đây không phải là đặc điểm của các máy tính RISC:",["Số lệnh ít","Các lệnh có chiều dài thay đổi","CPU có tập thanh ghi lớn","Đều được thiết kế kiểu pipeline lệnh"],1],
+      [3,44,"Đối với các thanh ghi bộ đếm chương trình PC - Program Counter (trong CPU), phát biểu nào sau đây là sai:",["Còn được gọi là con trỏ lệnh IP - Instruction Pointer","Sau khi một lệnh được nhận vào, nội dung PC tự động tăng để trỏ sang lệnh kế tiếp","Chứa mã lệnh đang được thực hiện","Giữ địa chỉ của lệnh tiếp theo sẽ được nhận vào"],2],
+      [3,45,"Xét các tín hiệu điều khiển từ bus hệ thống đến CPU, phát biểu nào sau đây là sai:",["Tín hiệu xin nhường bus","Tín hiệu xin ngắt","Tín hiệu trả lời đồng ý nhường bus","Không phải là tín hiệu điều khiển đọc/ghi ngăn nhớ"],2],
+      [3,46,"Đối với lệnh mã máy, phát biểu nào sau đây là đúng:",["Lệnh máy có thể có nhiều mã lệnh","Toán hạng trong lệnh máy là duy nhất","Lệnh máy không tồn tại lệnh không có toán hạng","Lệnh máy có thể có nhiều toán hạng"],3],
+      [3,47,"Đối với các thanh ghi (trong CPU), phát biểu nào sau đây là sai:",["Chỉ có một loại cờ (Cờ điều khiển)","Thanh ghi trạng thái còn gọi là thanh ghi cờ","Có hai loại cờ (Cờ phép toán và cờ điều khiển)","Thanh ghi trạng thái chứa các thông tin trạng thái xử lý của CPU"],0],
+      [3,48,"Đối với chức năng của khối điều khiển (trong CPU), phát biểu nào sau đây là sai:",["Tăng nội dung của PC để trỏ vào lệnh tiếp theo","Vận chuyển lệnh từ thanh ghi ra bộ nhớ","Phát ra các tín hiệu điều khiển thực hiện lệnh","Điều khiển nhận lệnh tiếp theo từ bộ nhớ, đưa vào thanh ghi lệnh"],1],
+      [3,49,"Ở mức vi kiến trúc, lệnh STOL thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["m[x]:=ac","ac:=m[x]","m[sp+x]:=ac","ac:=m[sp+x]"],2],
+      [3,50,"Đối với cờ dấu Sign – SF trong thanh ghi trạng thái (trong CPU), ý nghĩa của nó là:",["Được thiết lập lên 1 khi kết quả của phép toán khác 0","Được thiết lập lên 1 khi kết quả phép toán lớn hơn 0","Được thiết lập lên 1 khi kết quả phép toán nhỏ hơn 0","Được thiết lập lên 1 khi kết quả của phép toán bằng 0"],2],
+      [3,51,"Đối với các thanh ghi (trong CPU), phân loại thanh ghi theo chức năng loại nào sau đây là sai:",["Thanh ghi dữ liệu","Thanh ghi trọng tài bus","Thanh ghi địa chỉ","Thanh ghi điều khiển và trạng thái của CPU"],1],
+      [3,52,"Ở mức vi kiến trúc, lệnh PSHI thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory))",["sp:=sp-1; m[sp]:=m[ac]","m[ac]:=m[sp]; sp:=sp+1","sp:=sp-1; m[sp]:=ac","ac:=m[sp]; sp:=sp+1"],0],
+      [3,53,"Ở mức vi kiến trúc, lệnh POP thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory))",["sp:=sp-1; m[sp]:=m[ac]","m[ac]:=m[sp]; sp:=sp+1","sp:=sp-1; m[sp]:=ac","ac:=m[sp]; sp:=sp+1"],3],
+      [3,54,"Đặc điểm nào sau đây không phải là đặc điểm của các máy tính RISC:",["Thời gian thực hiện lệnh là một chu kỳ máy","Số lệnh nhiều","Hầu hết các lệnh truy nhập toán hạng ở các thanh ghi","Các lệnh có chiều dài cố định"],1],
+      [3,55,"Phát biểu nào dưới đây là sai?",["Bộ xử lý được cấu tạo bởi 2 thành phần ALU và CU","Bộ xử lý điều khiển hoạt động của máy tính","Bộ xử lý hoạt động theo chương trình nằm sẵn trong bộ nhớ máy tính","Bộ xử lý được cấu tạo bởi 5 thành phần CU, ALU, RF, BIU, và internal Bus"],0],
+      [3,56,"Bộ vi xử lý Intel 8085 có kiến trúc là",["4-bit","8-bit","16-bit","32-bit"],1],
+      [3,57,"Các dòng máy tính nào sau đây có khả năng xử lý dấu phẩy động (chọn câu trả lời chính xác nhất):",["80386/80486","80486","80486/Celeron","80486/Pentium/Celeron"],3],
+      [3,58,"Bộ vi xử lý Intel Pentium III, Pentium 4 có kiến trúc là",["64-bit","8-bit","16-bit","32-bit"],3],
+      [3,59,"Xét các tín hiệu điều khiển từ CPU ra bus hệ thống, phát biểu nào sau đây là đúng:",["Điều khiển chuyển dữ liệu từ ALU vào thanh ghi","Điều khiển chuyển dữ liệu vào ALU","Điều khiển đọc/ghi ngăn nhớ","Điều khiển đọc dữ liệu từ ALU"],2],
+      [3,60,"Xét công đoạn xử lý dữ liệu của CPU thứ tự thực hiện là:",["Thực hiện phép toán -> Thanh ghi dữ liệu -> Bộ tính toán số học và logic (ALU)","Thực hiện phép toán -> Bộ tính toán số học và logic (ALU) -> Thanh ghi dữ liệu","Bộ tính toán số học và logic (ALU) -> Thanh ghi dữ liệu -> Thực hiện phép toán","Bộ tính toán số học và logic (ALU) -> Thực hiện phép toán -> Thanh ghi dữ liệu"],3],
+      [3,61,"Đối với cờ nhớ Carry – CF trong thanh ghi trạng thái (trong CPU), phát biểu nào sau đây là sai:",["Đây là cờ báo tràn đối với số có dấu","Không được thiết lập khi phép toán không có nhớ ra khỏi bit cao nhất","Đây là cờ báo tràn đối với số không dấu","Được thiết lập lên 1 nếu phép toán có nhớ ra ngoài bit cao nhất"],0],
+      [3,62,"Ở mức vi kiến trúc, lệnh JZER thực hiện thao tác (chú giải: ac (accumulator); pc (program counter); x (giá trị địa chỉ))",["if ac <> 0 then pc:=x","if ac=0 then pc:=x","if ac ≥ 0 then pc:=x","if ac < 0 then pc:=x"],1],
+      [3,63,"Đối với cờ tràn Overflow – OF trong thanh ghi trạng thái (trong CPU), phát biểu nào sau đây là sai:",["Đây là cờ báo tràn đối với số có dấu","Được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả cùng dấu","Được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả có dấu ngược lại","Không được thiết lập lên 1 khi cộng hai số nguyên cùng dấu mà kết quả âm"],1],
+      [3,64,"Đối với ALU (trong CPU), phát biểu nào sau đây là sai:",["Thực hiện phép dịch bit","Thực hiện phép so sánh hai toán hạng","Thực hiện phép cộng và phép trừ","Thực hiện phép lấy căn bậc hai"],3],
+      [3,65,"Đối với các thanh ghi địa chỉ (trong CPU), phát biểu nào sau đây là đúng:",["Có nhiều hơn 4 loại","Có ít nhất 3 loại (Bộ đếm chương trình – PC; Con trỏ dữ liệu – DP; Con trỏ ngăn xếp – SP)","Có tất cả 2 loại (Bộ đếm chương trình – PC; Con trỏ dữ liệu – DP)","Chỉ có một loại (Bộ đếm chương trình – PC)"],1],
+      [3,66,"Xét công đoạn ghi (lưu trữ) dữ liệu của CPU thứ tự thực hiện là:",["Địa chỉ -> Ngăn nhớ -> Tập thanh ghi","Địa chỉ -> Tập thanh ghi -> Ngăn nhớ","Tập thanh ghi -> Ngăn nhớ -> Địa chỉ","Tập thanh ghi -> Địa chỉ -> Ngăn nhớ"],1],
+      [3,67,"Đối với các thanh ghi dữ liệu (trong CPU), phát biểu nào sau đây là đúng:",["Chứa các dữ liệu tạm thời hoặc các kết quả trung gian","Chứa các địa chỉ của các ngăn nhớ mang dữ liệu","Vừa chứa dữ liệu vừa chứa địa chỉ của các toán hạng trong các lệnh tính toán","Chứa các dữ liệu liên quan đến thông tin điều khiển lệnh"],0],
+      [3,68,"Ở mức vi kiến trúc, lệnh SUBL thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["ac:=ac+m[sp+x]","ac:=ac-m[sp+x]","ac:=ac+m[x]","ac:=ac-m[x]"],1],
+      [3,69,"Ở mức vi kiến trúc, lệnh ADDD thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["ac:=ac-m[sp+x]","ac:=ac+m[sp+x]","ac:=ac-m[x]","ac:=ac+m[x]"],3],
+      [3,70,"Đối với các thanh ghi (trong CPU), phát biểu nào sau đây là đúng:",["Chứa trạng thái của các thiết bị ngoại vi","Mọi thanh ghi đều có thể lập trình được","Thanh ghi lệnh chứa mã lệnh vừa được xử lý xong","Có loại thanh ghi không lập trình được"],3],
+      [3,71,"Ở mức vi kiến trúc, lệnh STOD thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory); x (giá trị địa chỉ))",["m[x]:=ac","ac:=m[x]","m[sp+x]:=ac","ac:=m[sp+x]"],0],
+      [3,72,"Bộ vi xử lý Intel 4004 có kiến trúc là",["32-bit","16-bit","8-bit","4-bit"],3],
+      [3,73,"Đối với các thanh ghi con trỏ dữ liệu DP - Data Pointer (trong CPU), phát biểu nào sau đây là đúng:",["Giữ địa chỉ của lệnh tiếp theo sẽ được thực hiện","Chứa dữ liệu của lệnh đang được thực hiện","Chứa địa chỉ của ngăn nhớ dữ liệu mà CPU muốn truy nhập","Chứa mã lệnh đang được thực hiện"],2],
+      [3,74,"Xét các tín hiệu điều khiển bên trong CPU, phát biểu nào sau đây là sai:",["Điều khiển chuyển dữ liệu từ thanh ghi vào ALU","Điều khiển chuyển dữ liệu từ CPU ra thanh ghi","Điều khiển chuyển dữ liệu từ ALU ra thanh ghi","Điều khiển ALU thực hiện lệnh"],1],
+      [3,75,"Đặc điểm nào sau đây không phải là đặc điểm của các máy tính RISC:",["Nhiều vi chương trình được dùng","Các lệnh có chiều dài cố định","CPU có tập thanh ghi lớn","Hầu hết các lệnh truy nhập toán hạng ở các thanh ghi"],0],
+      [3,76,"Thành phần nào sau đây không phải là một bộ phận của bộ vi xử lý?",["Bus hệ thống (System Bus)","Bộ điều khiển (CU)","Bộ tính toán số học và logic (ALU)","Các thanh ghi (RF)"],0],
+      [3,77,"Đối với lệnh mã máy, phát biểu nào sau đây là đúng:",["Toán hạng cho biết thao tác cần thực hiện","Có thể có nhiều mã lệnh trong lệnh máy","Mã lệnh trong lệnh máy là duy nhất","Toán hạng trong lệnh máy là duy nhất"],2],
+      [3,78,"Đối với lệnh mã máy gồm 2 toán hạng, phát biểu nào sau đây là đúng:",["Hai toán hạng nguồn","Một toán hạng vừa là toán hạng nguồn vừa là toán hạng đích, toán hạng còn lại là toán hạng nguồn","Hai toán hạng đích","Một toán hạng nguồn, một toán hạng đích"],1],
+      [3,79,"Xét tập lệnh của máy tính, phát biểu nào sau đây là đúng:",["Mỗi lệnh là một tập các kí tự do người thiết kế ngôn ngữ tạo nên","Tập lệnh thường có số lệnh không xác định, nó phụ thuộc vào độ lớn của chương trình","Một lệnh của bộ xử lý tương đương với một lệnh trong ngôn ngữ lập trình bậc cao","Mỗi bộ xử lý có một tập lệnh xác định"],3],
+      [3,80,"Xét công đoạn giải mã lệnh của CPU thứ tự thực hiện là:",["Khối điều khiển -> Thanh ghi lệnh -> Giải mã -> Tín hiệu điều khiển","Thanh ghi lệnh -> Khối điều khiển -> Tín hiệu điều khiển -> Giải mã","Thanh ghi lệnh -> Khối điều khiển -> Giải mã -> Tín hiệu điều khiển","Thanh ghi lệnh -> Giải mã -> Khối điều khiển -> Tín hiệu điều khiển"],2],
+      [3,81,"Kiến trúc đường ống lệnh (Instruction Pipelining) là:",["Lệnh là một khối không chia cắt và bắt buộc thực hiện tuần tự từng lệnh","Chia chu trình lệnh thành các công đoạn và cho phép thực hiện đồng thời các công đoạn","Chia chu trình lệnh thành các công đoạn và cho phép thực hiện tuần tự các công đoạn","Chia chu trình lệnh thành các công đoạn và cho phép thực hiện gối lên nhau"],3],
+      [3,82,"Bộ vi xử lý Intel Pentium, Pentium II có kiến trúc là",["32-bit","64-bit","16-bit","8-bit"],0],
+      [3,83,"Đối với khối điều khiển (trong CPU), chức năng nào sau đây là đúng:",["Thực hiện các phép toán quay vòng bit","Thực hiện phép toán đảo dấu","Giải mã lệnh đã được nhận từ thanh ghi lệnh để xác định thao tác mà lệnh yêu cầu","Thực hiện các phép toán dịch bit"],2],
+      [3,84,"Đối với khối điều khiển (trong CPU), phát biểu nào sau đây là sai:",["Chỉ điều khiển các thanh ghi và bộ tính toán số học và logic (ALU)","Điều khiển bộ nhớ và modul vào ra","Điều khiển các thanh ghi và bộ tính toán số học và logic (ALU)","Điều khiển các tín hiệu bên trong và bên ngoài bộ xử lý"],0],
+      [3,85,"Để thực hiện 1 lệnh, bộ xử lý phải trải qua:",["6 công đoạn","8 công đoạn","5 công đoạn","7 công đoạn"],2],
+      [3,86,"Bộ vi xử lý Intel 8086/8088 có kiến trúc là",["4-bit","8-bit","16-bit","32-bit"],2],
+      [3,87,"Xét các tín hiệu điều khiển từ CPU ra bus hệ thống, phát biểu nào sau đây là sai:",["Xử lý các tín hiệu từ bên ngoài gửi đến","Điều khiển đọc/ghi ngăn nhớ","Điều khiển ghi dữ liệu vào thanh ghi","Điều khiển đọc/ghi cổng vào/ra"],2],
+      [3,88,"Các dòng máy tính nào sau đây không có khả năng xử lý dấu phẩy động:",["80486","Pentium","Celeron","80386"],3],
+      [3,89,"Bộ vi xử lý Intel Itanium có kiến trúc là",["64-bit","8-bit","16-bit","32-bit"],0],
+      [3,90,"Ở mức vi kiến trúc, lệnh POPI thực hiện thao tác (chú giải: ac (accumulator); sp (stack pointer); m (memory))",["sp:=sp-1; m[sp]:=m[ac]","m[ac]:=m[sp]; sp:=sp+1","sp:=sp-1; m[sp]:=ac","ac:=m[sp]; sp:=sp+1"],1],
+
+      // ==================== CHƯƠNG 4: HỆ THỐNG NHỚ (99 CÂU) ====================
+      [4,1,"Cho một máy tính có dung lượng bộ nhớ chính 256MB, dung lượng bộ nhớ Cache 64KB, Kích thước một Line 64byte, độ dài ngăn nhớ 4byte. Trong trường hợp kỹ thuật ánh xạ trực tiếp dạng địa chỉ Tag + Line + Word do bộ xử lý phát ra để truy nhập Cache là:",["11+11+5","12+11+4","12+12+3","11+12+4"],1],
+      [4,2,"Với chip nhớ SRAM có bus địa chỉ 24 đường và bus dữ liệu là 8 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["32 MegaByte","8 MegaByte","64 MegaByte","16 MegaByte"],3],
+      [4,3,"Trong cấu trúc bộ nhớ dạng 2^N × M, phát biểu nào dưới đây đúng?",["Bộ nhớ gồm 2^N từ nhớ và M module nhớ","Bộ nhớ gồm 2^N ngăn nhớ, mỗi ngăn nhớ gồm M bit","Bộ nhớ gồm 2^N Byte và M module nhớ","Bộ nhớ gồm 2^N từ nhớ và M module nhớ"],1],
+      [4,4,"Cho một máy tính có dung lượng bộ nhớ chính 4GB, dung lượng bộ nhớ Cache 512KB, Kích thước một Line 32byte, độ dài ngăn nhớ 1 byte. Trong trường hợp kỹ thuật ánh xạ trực tiếp dạng địa chỉ Tag + Line + Word do bộ xử lý phát ra để truy nhập Cache là:",["13+5+14","5+14+13","14+13+5","13+14+5"],3],
+      [4,5,"Bộ nhớ Cache hoạt động nhờ vào nguyên lý:",["Nguyên lý hoạt động của máy tính","Nguyên lý điều khiển ghi dữ liệu","Cục bộ hóa tham chiếu bộ nhớ","Nguyên lý điều khiển đọc dữ liệu"],2],
+      [4,6,"Với chip nhớ SRAM có n đường địa chỉ và m đường dữ liệu thì dung lượng của chip là:",["2^m x n byte","2^n x m byte","2^m x n bit","2^n x m bit"],3],
+      [4,7,"Xét bộ nhớ Cache, có các kỹ thuật ánh xạ địa chỉ nào sau đây",["Trực tiếp, liên kết toàn phần, liên kết tập hợp","Trực tiếp, liên kết liên tục, liên kết gián đoạn","Liên kết tập hợp, liên kết phần tử, liên kết hợp","Trực tiếp, gián tiếp, kết hợp"],0],
+      [4,8,"Với chip nhớ SRAM có bus địa chỉ 32 đường và bus dữ liệu là 16 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["8 MegaByte","4 MegaByte","8 GigaByte","4 GigaByte"],2],
+      [4,9,"Bộ nhớ chính thường được cấu tạo từ phần tử nhớ nào sau đây?",["EPROM","EEPROM","DRAM","SRAM"],2],
+      [4,10,"Đặc điểm của bộ nhớ RAM nói chung",["Chỉ cho phép đọc dữ liệu","Cho phép ghi dữ liệu","Không bị mất dữ liệu khi không có nguồn cấp","Cho phép ghi/đọc dữ liệu đồng thời tại một vị trí nhớ"],1],
+      [4,11,"Cấu tạo của một ô nhớ DRAM như thế nào?",["Gồm hai tụ điện và hai Transistor","Gồm hai tụ điện và hai Transistor","Gồm hai tụ điện và một Transistor","Gồm một tụ điện và một Transistor"],3],
+      [4,12,"Đối với phương pháp ghi dữ liệu vào Cache, phát biểu nào sau đây là sai?",["Ghi xuyên qua (Write-through) tốc độ ghi chậm vì phải ghi đồng thời vào cả Cache và bộ nhớ chính","Ghi trả sau (Write-back) tốc độ ghi chậm vì phải tìm xem Block tương ứng trong Cache có bị thay thế hay không","Ghi trả sau (Write-back) là chỉ ghi vào Cache, khi Block tương ứng trong Cache bị thay thế thì mới ghi trả cả Block về bộ nhớ chính.","Ghi xuyên qua (Write-through) là ghi đồng thời vào cả Cache và bộ nhớ chính"],1],
+      [4,13,"Đối với bộ nhớ RAM, phát biểu nào sau đây là sai:",["Là loại bộ nhớ không khả biến","Là bộ nhớ đọc/ghi tùy ý","Có hai loại RAM là SRAM và DRAM","Là nơi lưu trữ thông tin tạm thời khi thực thi chương trình"],0],
+      [4,14,"Cho chip nhớ SRAM có dung lượng bộ nhớ 64K x 8bit, phát biểu nào sau đây là đúng?",["Các đường dữ liệu từ D0 -> D15","Các đường dữ liệu từ D0 -> D8","Các đường địa chỉ từ A0 -> A15","Các đường địa chỉ từ A0 -> A7"],2],
+      [4,15,"Trong các máy tính hiện đại, thiết bị nhớ nào trong số các loại bộ nhớ sau thường có dung lượng lớn nhất?",["Ổ đĩa cứng","RAM","ROM","Cache"],0],
+      [4,16,"Phát biểu nào sau đây về PROM là đúng",["Được nhà sản xuất nạp sẵn dữ liệu, người dùng không thể xóa được dữ liệu","Người dùng có thể xóa dữ liệu bằng thiết bị sử dụng tia cực tím và nạp dữ liệu bằng điện","Người dùng có thể nạp hoặc xóa dữ liệu bằng điện","Cần thiết bị chuyên dụng để ghi bằng chương trình, người dùng không thể xóa được dữ liệu"],3],
+      [4,17,"Đối với bộ nhớ ROM, điều nào sau đây không đúng?",["Luôn có dung lượng lớn hơn bộ nhớ RAM","Là bộ nhớ truy nhập ngẫu nhiên","Chỉ cho phép đọc dữ liệu","Không được sử dụng làm bộ nhớ Cache"],0],
+      [4,18,"So với bộ nhớ trong, bộ nhớ ngoài của máy tính có ưu điểm là:",["Giá thành trên 1 bit nhớ thấp","Kích thước nhỏ gọn","Tốc độ truy cập nhanh","Cấu tạo đơn giản"],0],
+      [4,19,"Trong các bộ nhớ sau, bộ nhớ nào yêu cầu làm tươi theo chu kỳ?",["DRAM","EPROM","SRAM","PROM"],0],
+      [4,20,"Đặc điểm của bộ nhớ Cache là:",["Có dung lượng lớn hơn bộ nhớ RAM","Cho phép truy nhập nhanh hơn so với các thanh ghi của CPU","Cho phép truy nhập nhanh hơn so với bộ nhớ DRAM","Là bộ nhớ cố định"],2],
+      [4,21,"Xét về chức năng, hệ thống nhớ máy tính có thể có ở các vị trí:",["Các thanh ghi, ROM, băng từ","Bên trong bộ xử lý, RAM, đĩa từ","Bên trong CPU (các thanh ghi), bộ nhớ trong, bộ nhớ ngoài","Các thanh ghi, bộ nhớ trong, CD-ROM"],2],
+      [4,22,"Xét theo phân cấp hệ thống nhớ máy tính, phát biểu nào sau đây là sai?",["Mức Cache là mức trung gian giữa CPU và RAM","Mức thanh ghi là mức trao đổi nhanh nhất","Mức Cache là mức gần thanh ghi nhất","Mức thanh ghi là mức trao đổi chậm nhất"],3],
+      [4,23,"Bộ nhớ ROM là bộ nhớ:",["Cho phép ghi/đọc dữ liệu đồng thời tại một vị trí nhớ","Cho phép ghi dữ liệu trong quá trình chạy chương trình","Chỉ cho phép đọc dữ liệu","Bị mất dữ liệu khi không có nguồn cấp"],2],
+      [4,24,"Bộ nhớ nào sau đây là bộ nhớ khả biến",["PROM","RAM","EEPROM","EPROM"],1],
+      [4,25,"Cho một máy tính có dung lượng bộ nhớ chính 512MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 16byte, độ dài ngăn nhớ 2byte. Trong trường hợp kỹ thuật ánh xạ liên kết toàn phần dạng địa chỉ Tag + Word do bộ xử lý phát ra để truy nhập Cache là:",["23+3","25+3","25+5","23+5"],1],
+      [4,26,"Dung lượng của bộ nhớ được xác định bởi",["Số lượng Module nhớ có trong bộ nhớ","Số lượng bit dữ liệu được bộ nhớ trao đổi trong một đơn vị thời gian","Số lượng dây dữ liệu trên Bus dữ liệu truy nhập bộ nhớ","Số lượng bit hoặc từ mà bộ nhớ có thể lưu trữ"],3],
+      [4,27,"Đối với bộ nhớ ROM, phát biểu nào sau đây là đúng:",["Được chế tạo từ mạch lật","Được chế tạo từ diode","Được chế tạo từ Transistor hoặc diode","Được chế tạo từ Transistor"],2],
+      [4,28,"Trong kỹ thuật ánh xạ liên kết tập hợp, các trường địa chỉ là:",["Tag + Word + Set","Tag + Set + Word","Tag + Word","Tag + Line"],1],
+      [4,29,"Đối với bộ nhớ Cache, phát biểu nào sau đây là đúng?",["Bộ nhớ chính có tốc độ nhanh hơn Cache","Cache có thể được đặt trên cùng chip với CPU","Bộ nhớ Cache không thể được đặt trên cùng chip với CPU","Bộ nhớ Cache được đặt giữa bộ nhớ chính và bộ nhớ ngoài"],1],
+      [4,30,"Cho chip nhớ SRAM có các tín hiệu A0 -> A13, D0 -> D15, RD, WR, phát biểu nào sau đây là sai?",["WE là tín hiệu điều khiển đọc dữ liệu","WE là tín hiệu điều khiển ghi dữ liệu","RD là tín hiệu điều khiển đọc dữ liệu","Dung lượng của chip là 32KB"],0],
+      [4,31,"Điểm nào sau đây không phải là ưu điểm của bộ nhớ ngoài so với bộ nhớ chính của máy tính:",["Tốc độ truy cập bộ nhớ thường rất cao","Dung lượng lớn","Giá thành thấp","Không mất dữ liệu khi mất nguồn"],0],
+      [4,32,"Cho chip nhớ SRAM có dung lượng bộ nhớ 16K x 8bit, phát biểu nào sau đây là đúng?",["Có 7 đường dữ liệu","Có 14 đường địa chỉ","Các đường dữ liệu từ D0 -> D8","Các đường địa chỉ từ A0 -> A14"],1],
+      [4,33,"Cho một máy tính có dung lượng bộ nhớ chính 128MB, dung lượng bộ nhớ Cache 64KB, Kích thước một Line 16byte, độ dài ngăn nhớ 1byte, kích thước Set 4Line. Trong trường hợp kỹ thuật ánh xạ liên kết tập hợp dạng địa chỉ Tag + Set + Word do bộ xử lý phát ra để truy nhập Cache là:",["14+9+4","14+10+5","13+9+5","13+10+4"],3],
+      [4,34,"Trong sự trao đổi giữa Cache và bộ nhớ chính, phát biểu nào sau đây là sai?",["Bộ nhớ chính chia thành các Line nhớ","Bộ nhớ chính chia thành các Block nhớ","Cache chia thành các Line nhớ","Kích thước Line bằng kích thước Block"],0],
+      [4,35,"Với chip nhớ SRAM có bus địa chỉ 24 đường và bus dữ liệu là 16 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["8 MegaByte","16 MegaByte","32 MegaByte","64 MegaByte"],2],
+      [4,36,"Chương trình BIOS được lưu trữ trong bộ nhớ thuộc loại nào?",["Ổ đĩa cứng","Cache","RAM","ROM"],3],
+      [4,37,"Trong kỹ thuật ánh xạ liên kết toàn phần, các trường địa chỉ là:",["Tag + Word + Line","Tag + Line + Word","Tag + Word","Tag + Line"],2],
+      [4,38,"Cấu tạo của một ô nhớ SRAM như thế nào?",["Là mạch lật gồm ba tụ điện và hai Transistor","Là mạch tích điện gồm bốn tụ điện và hai Transistor","Là mạch tích điện gồm hai tụ điện và ba Transistor","Là mạch lật gồm sáu Transistor"],3],
+      [4,39,"Trong các máy tính hiện đại, thiết bị nhớ nào trong số các loại bộ nhớ sau có thời gian truy nhập nhỏ nhất?",["Cache","ROM","Ổ đĩa cứng","RAM"],0],
+      [4,40,"Đối với bộ nhớ ROM, phát biểu nào sau đây là đúng:",["Có thể dùng điện để xóa EPROM","PROM là loại ROM có thể xóa và ghi lại nhiều lần","EPROM là loại ROM có thể xóa và ghi lại nhiều lần","Có thể dùng điện để xóa PROM"],2],
+      [4,41,"Xét về phương pháp truy nhập hệ thống nhớ, phát biểu nào sau đây là sai?",["Truy nhập trực tiếp đối với đĩa từ","Truy nhập ngẫu nhiên đối với bộ nhớ trong","Truy nhập liên kết đối với bộ nhớ Cache","Truy nhập tuần tự đối với bộ nhớ Cache"],3],
+      [4,42,"Phát biểu nào sau đây về EPROM là đúng",["Được nhà sản xuất nạp sẵn dữ liệu, người dùng không thể xóa được dữ liệu","Cần thiết bị chuyên dụng để ghi bằng chương trình, người dùng không thể xóa được dữ liệu","Người dùng có thể xóa dữ liệu bằng thiết bị sử dụng tia cực tím và nạp dữ liệu bằng điện","Người dùng có thể nạp hoặc xóa dữ liệu bằng điện"],2],
+      [4,43,"Đối với bộ nhớ Cache, phát biểu nào sau đây là đúng?",["Bộ nhớ ngoài nhận cả khối dữ liệu từ Cache","Việc truyền dữ liệu giữa CPU và Cache theo đơn vị từ nhớ","Việc truyền dữ liệu giữa CPU và Cache theo đơn vị khối nhớ","Khi cần, CPU nhận dữ liệu trực tiếp từ bộ nhớ chính"],1],
+      [4,44,"Trong các phát biểu sau, phát biểu nào đúng?",["Bộ nhớ Cache có tốc độ cao hơn bộ nhớ trong","Bộ nhớ ROM không phải là bộ nhớ truy nhập ngẫu nhiên","Bộ nhớ trong có dung lượng lớn hơn bộ nhớ ngoài","Bộ nhớ RAM luôn có dung lượng nhỏ hơn bộ nhớ Cache"],0],
+      [4,45,"Một ưu điểm của bộ nhớ ngoài so với bộ nhớ trong của máy tính là:",["Tốc độ truy cập nhanh","Dung lượng lớn","Kích thước nhỏ gọn","Cấu tạo đơn giản"],1],
+      [4,46,"Xét theo phân cấp hệ thống nhớ máy tính, phát biểu nào sau đây là đúng?",["Từ bộ nhớ ngoài đến thanh ghi dung lượng giảm dần","Từ thanh ghi đến bộ xử lý tốc độ tăng dần","Từ bộ nhớ trong đến bộ nhớ Cache giá thành/1bit giảm dần","Từ bộ nhớ Cache đến bộ nhớ ngoài tốc độ tăng dần"],0],
+      [4,47,"Đối với bộ nhớ RAM, phát biểu nào sau đây là đúng:",["RAM là viết tắt của Read Access Memory","Là loại bộ nhớ không khả biến","Là nơi lưu trữ thông tin mà máy tính đang xử lý","SRAM được chế tạo từ các tụ điện"],2],
+      [4,48,"Cho một máy tính có dung lượng bộ nhớ chính 512MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 32byte, độ dài ngăn nhớ 2byte, kích thước Set 4Line. Trong trường hợp kỹ thuật ánh xạ liên kết tập hợp dạng địa chỉ Tag + Set + Word do bộ xử lý phát ra để truy nhập Cache là:",["12+12+4","14+10+4","13+11+4","13+9+6"],1],
+      [4,49,"Với chip nhớ SRAM có bus địa chỉ 15 đường và bus dữ liệu là 8 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["32 MegaByte","16 MegaByte","32 KiloByte","16 KiloByte"],2],
+      [4,50,"Đặc điểm của bộ nhớ ROM là",["Lưu trữ được nhiều thông tin hơn bộ nhớ RAM","Được sử dụng làm bộ nhớ Cache","Cho phép truy nhập nhanh hơn bộ nhớ RAM","Nội dung không bị thay đổi"],3],
+      [4,51,"Có các kiểu truy nhập bộ nhớ nào?",["Có 4 kiểu truy cập bộ nhớ là: Truy nhập tuần tự, truy nhập trực tiếp, truy nhập ngẫu nhiên, truy nhập khối nhớ.","Có 4 kiểu truy cập bộ nhớ là: Truy nhập tuần tự, truy nhập trực tiếp, truy nhập ngẫu nhiên, truy nhập liên kết","Có 4 kiểu truy cập bộ nhớ là: Truy nhập tuần tự, truy nhập trực tiếp, truy nhập khối nhớ, truy nhập liên kết","Có 4 kiểu truy cập bộ nhớ là: Truy nhập trực tiếp, truy nhập từ nhớ, truy nhập ngẫu nhiên, truy nhập liên kết"],1],
+      [4,52,"Đối với phương pháp ghi dữ liệu vào Cache, phát biểu nào sau đây là đúng?",["Ghi xuyên qua (Write-through) tốc độ ghi nhanh vì không phải kiểm tra xem Block tương ứng trong Cache có bị thay thế hay không","Ghi trả sau (Write-back) tốc độ ghi chậm vì phải tìm xem Block tương ứng trong Cache có bị thay thế hay không","Ghi trả sau (Write-back) tốc độ ghi nhanh vì chỉ ghi vào Cache, khi Block tương ứng trong Cache bị thay thế thì mới ghi trả cả Block về bộ nhớ chính","Ghi xuyên qua (Write-through) tốc độ ghi chậm vì phải kiểm tra xem Block tương ứng trong Cache có bị thay thế hay không"],2],
+      [4,53,"Cho một máy tính có dung lượng bộ nhớ chính 4GB, dung lượng bộ nhớ Cache 512KB, Kích thước một Line 32byte, độ dài ngăn nhớ 4byte. Trong trường hợp kỹ thuật ánh xạ liên kết toàn phần dạng địa chỉ Tag + Word do bộ xử lý phát ra để truy nhập Cache là:",["27+3","29+3","27+5","29+5"],0],
+      [4,54,"Đối với bộ nhớ truy nhập ngẫu nhiên, điều nào sau đây đúng?",["Dữ liệu trong bộ nhớ có giá trị ngẫu nhiên","Dữ liệu của bộ nhớ được đọc hay ghi tại các thời điểm ngẫu nhiên","Thời gian truy nhập vào bất kỳ ngăn nhớ nào trong bộ nhớ đều bằng nhau","Dữ liệu trong bộ nhớ không được đọc hay ghi một cách tuần tự"],1],
+      [4,55,"Đối với bộ nhớ Cache, xét kỹ thuật ánh xạ trực tiếp, thứ tự tìm Block trong cache được thực hiện dựa theo các trường trong địa chỉ do CPU phát ra như sau:",["Line -> Word -> Tag","Line -> Tag -> Word","Tag -> Line -> Word","Tag -> Word -> Line"],1],
+      [4,56,"Cho một máy tính có dung lượng bộ nhớ chính 512MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 16byte, độ dài ngăn nhớ 4byte. Trong trường hợp kỹ thuật ánh xạ liên kết toàn phần dạng địa chỉ Tag + Word do bộ xử lý phát ra để truy nhập Cache là:",["22+6","24+4","22+4","24+2"],3],
+      [4,57,"Đối với bộ nhớ chính máy tính, phát biểu nào sau đây là sai?",["Chứa các chương trình và dữ liệu dưới dạng thư viện","Việc quản lý logic bộ nhớ chính tùy thuộc vào từng hệ điều hành","Về nguyên tắc, người lập trình có thể can thiệp vào toàn bộ bộ nhớ chính","Được đánh địa chỉ trực tiếp bởi bộ xử lý"],0],
+      [4,58,"Cho một máy tính có dung lượng bộ nhớ chính 128MB, dung lượng bộ nhớ Cache 64KB, Kích thước một Line 8byte, độ dài ngăn nhớ 1byte. Trong trường hợp kỹ thuật ánh xạ trực tiếp dạng địa chỉ Tag + Line + Word do bộ xử lý phát ra để truy nhập Cache là:",["10+14+3","11+13+3","11+14+2","11+12+4"],1],
+      [4,59,"Đặc điểm của bộ nhớ SRAM",["Không phải làm tươi theo chu kỳ","Thời gian truy nhập lớn hơn so với DRAM","Phải được làm tươi theo chu kỳ","Chi phí trên một bit nhớ thấp hơn so với DRAM"],0],
+      [4,60,"Cho chip nhớ SRAM có dung lượng bộ nhớ 64K x 8bit, phát biểu nào sau đây là sai?",["Dung lượng của chip nhớ là 64KB","Có 8 đường dữ liệu","Có 14 đường địa chỉ","Có 24 đường địa chỉ và 8 đường dữ liệu"],3],
+      [4,61,"Cho chip nhớ SRAM có dung lượng bộ nhớ 64K x 8bit, phát biểu nào sau đây là sai?",["Các đường dữ liệu từ D0 -> D7","Các đường địa chỉ từ A0 -> A15","Có 16 đường địa chỉ và 8 đường dữ liệu","Có 8 đường địa chỉ và 16 đường dữ liệu"],3],
+      [4,62,"Bộ nhớ Flash Disk là bộ nhớ dạng:",["Bộ nhớ bán dẫn cực nhanh","Đĩa từ","Đĩa quang","Đĩa mềm"],0],
+      [4,63,"Cho chip nhớ SRAM có các tín hiệu A0 -> A13, D0 -> D15, RD, WR, phát biểu nào sau đây là sai?",["Dung lượng của chip là 32KB","Dung lượng của chip là 16KB","RD là tín hiệu điều khiển đọc dữ liệu","WE là tín hiệu điều khiển ghi dữ liệu"],1],
+      [4,64,"Chức năng của bộ nhớ Cache trong máy tính là gì?",["Giúp mở rộng dung lượng bộ nhớ","Chứa các toán hạng là hằng số","Lưu giữ dữ liệu mà bộ vi xử lý thường xuyên sử dụng","Lưu giữ các tham số hệ thống"],2],
+      [4,65,"Với chip nhớ SRAM có bus địa chỉ 20 đường và bus dữ liệu là 8 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["4 MegaByte","16 MegaByte","8 MegaByte","1 MegaByte"],3],
+      [4,66,"Trong các bộ nhớ SRAM và DRAM, loại nào tiêu thụ nguồn nuôi lớn hơn?",["DRAM","SRAM","Bằng nhau","Không so sánh được"],1],
+      [4,67,"Phát biểu nào sau đây đúng?",["Bộ nhớ SRAM rẻ hơn bộ nhớ DRAM","Bộ nhớ SRAM được sử dụng chỉ tại thời điểm khởi động máy tính","Bộ nhớ SRAM được sử dụng cho bộ nhớ Cache","Bộ nhớ SRAM có thời gian truy nhập lớn hơn DRAM"],2],
+      [4,68,"Tốc độ truy nhập của bộ nhớ SRAM so với bộ nhớ DRAM như thế nào?",["Không xác định được","Chậm hơn","Bằng nhau","Nhanh hơn"],3],
+      [4,69,"Trong các máy tính hiện đại, thiết bị nhớ nào trong số các loại bộ nhớ sau có tốc độ truy nhập thấp nhất?",["Ổ đĩa cứng","ROM","RAM","Cache"],0],
+      [4,70,"Cho một máy tính có dung lượng bộ nhớ chính 256MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 32byte, độ dài ngăn nhớ 4byte. Trong trường hợp kỹ thuật ánh xạ liên kết toàn phần dạng địa chỉ Tag + Word do bộ xử lý phát ra để truy nhập Cache là:",["25+3","23+5","23+3","25+5"],2],
+      [4,71,"Đối với bộ nhớ ROM, điều nào sau đây đúng?",["Là bộ nhớ truy nhập ngẫu nhiên","Luôn có dung lượng lớn hơn bộ nhớ RAM","Cho phép ghi dữ liệu","Có thể được sử dụng làm bộ nhớ Cache"],0],
+      [4,72,"Với chip nhớ DRAM có bus địa chỉ 15 đường và bus dữ liệu là 16 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["64 MegaByte","64 KiloByte","32 KiloByte","32 MegaByte"],1],
+      [4,73,"Cho chip nhớ SRAM có các tín hiệu A0 -> A13, D0 -> D15, RD, WR, phát biểu nào sau đây là sai?",["Dung lượng của chip là 32KB","WE là tín hiệu điều khiển ghi dữ liệu","RD là tín hiệu điều khiển đọc dữ liệu","RD là tín hiệu điều khiển ghi dữ liệu"],3],
+      [4,74,"Xét bộ nhớ Cache, mỗi Line được gắn thêm Tag là để:",["Xác định Block nào của bộ nhớ chính đang ở trong Line","Xác định Cache có dung lượng bao nhiêu","Xác định Line có dung lượng bao nhiêu","Xác định Cache có bao nhiêu Line"],0],
+      [4,75,"Đối với bộ nhớ chính máy tính, phát biểu nào sau đây là đúng?",["Có những loại máy tính không có bộ nhớ chính","Bộ nhớ máy tính do bộ xử lý đánh địa chỉ trực tiếp","Các ngăn nhớ của bộ nhớ chính không tổ chức theo byte","Việc đánh địa chỉ cho bộ nhớ chính tùy thuộc vào từng hệ điều hành"],1],
+      [4,76,"Với chip nhớ SRAM có bus địa chỉ 32 đường và bus dữ liệu là 8 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["4 GigaByte","16 MegaByte","1 GigaByte","64 MegaByte"],0],
+      [4,77,"So với bộ nhớ trong, bộ nhớ ngoài của máy tính có ưu điểm là:",["Tốc độ truy cập nhanh","Kích thước nhỏ gọn","Không mất dữ liệu khi mất nguồn","Cấu tạo đơn giản"],2],
+      [4,78,"Đối với bộ nhớ ROM, phát biểu nào sau đây là sai:",["Là nơi chứa các vi chương trình","Là loại bộ nhớ khả biến","Là nơi chứa các chương trình hệ thống (BIOS)","Có tất cả 5 loại ROM"],1],
+      [4,79,"Đối với hệ thống nhớ máy tính, phát biểu nào sau đây không phải là đặc tính vật lý?",["Bộ nhớ chỉ đọc","Bộ nhớ khả biến","Bộ nhớ xóa được","Bộ nhớ không khả biến"],0],
+      [4,80,"Trong các máy tính hiện đại, thiết bị nhớ nào trong số các loại bộ nhớ sau thường có dung lượng nhỏ nhất?",["RAM","Ổ đĩa cứng","Cache","ROM"],2],
+      [4,81,"Trong kỹ thuật ánh xạ trực tiếp, các trường địa chỉ là:",["Tag + Word + Line","Tag + Line + Word","Tag + Line","Tag + Word"],1],
+      [4,82,"Phát biểu nào sau đây về ROM mặt nạ (Maskable ROM) là đúng?",["Được nhà sản xuất nạp sẵn dữ liệu, người dùng không thể xóa được dữ liệu","Người dùng có thể nạp hoặc xóa dữ liệu bằng thiết bị sử dụng tia cực tím","Người dùng có thể nạp hoặc xóa dữ liệu bằng điện","Cần thiết bị chuyên dụng để ghi bằng chương trình, người dùng không thể xóa được dữ liệu"],0],
+      [4,83,"Cho một máy tính có dung lượng bộ nhớ chính 4GB, dung lượng bộ nhớ Cache 512KB, Kích thước một Line 32byte, độ dài ngăn nhớ 1byte, kích thước Set 4Line. Trong trường hợp kỹ thuật ánh xạ liên kết tập hợp dạng địa chỉ Tag + Set + Word do bộ xử lý phát ra để truy nhập Cache là:",["13+14+5","15+12+5","14+13+5","12+15+5"],1],
+      [4,84,"Khi CPU truy nhập bộ nhớ Cache, có hai khả năng sau xảy ra:",["Sai Cache, hoặc đúng Cache","Trên Cache, hoặc dưới Cache","Có dữ liệu trong Cache, hoặc không có dữ liệu trong Cache","Trong Cache, hoặc ngoài Cache"],2],
+      [4,85,"Đặc điểm của bộ nhớ Cache là:",["Dung lượng lớn","Chi phí thấp","Thời gian truy nhập lớn","Thời gian truy nhập nhỏ"],3],
+      [4,86,"Đối với bộ nhớ RAM, phát biểu nào sau đây là sai:",["SRAM không cần phải làm tươi","SRAM được chế tạo từ mạch lật","DRAM được chế tạo từ mạch lật","DRAM được chế tạo từ tụ điện"],2],
+      [4,87,"Đặc điểm của bộ nhớ DRAM",["Chi phí trên một bit nhớ cao hơn so với SRAM","Thời gian truy nhập nhỏ hơn so với SRAM","Không phải làm tươi theo chu kỳ","Phải được làm tươi theo chu kỳ"],3],
+      [4,88,"Đối với bộ nhớ Cache, xét kỹ thuật ánh xạ liên kết tập hợp, thứ tự tìm Block trong cache được thực hiện dựa theo các trường trong địa chỉ do CPU phát ra như sau:",["Set -> Word -> Tag","Word -> Tag -> Set","Set -> Tag -> Word","Word -> Set -> Tag"],2],
+      [4,89,"Cho một máy tính có dung lượng bộ nhớ chính 256MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 16byte, độ dài ngăn nhớ 2byte. Trong trường hợp kỹ thuật ánh xạ trực tiếp dạng địa chỉ Tag + Line + Word do bộ xử lý phát ra để truy nhập Cache là:",["11+14+2","11+13+3","10+14+3","11+12+4"],1],
+      [4,90,"Phát biểu nào sau đây về EEPROM là đúng",["Người dùng có thể nạp hoặc xóa dữ liệu bằng điện","Cần thiết bị chuyên dụng để ghi bằng chương trình, người dùng không thể xóa được dữ liệu","Được nhà sản xuất nạp sẵn dữ liệu, người dùng không thể xóa được dữ liệu","Người dùng có thể xóa dữ liệu bằng thiết bị sử dụng tia cực tím và nạp dữ liệu bằng điện"],0],
+      [4,91,"Cho chip nhớ SRAM có dung lượng bộ nhớ 16K x 8bit, phát biểu nào sau đây là đúng?",["Các đường địa chỉ từ A0 -> A12","Có 7 đường dữ liệu","Có 13 đường địa chỉ","Các đường dữ liệu từ D0 -> D7"],3],
+      [4,92,"Cho một máy tính có dung lượng bộ nhớ chính 256MB, dung lượng bộ nhớ Cache 128KB, Kích thước một Line 128byte, độ dài ngăn nhớ 4byte, kích thước Set 8Line. Trong trường hợp kỹ thuật ánh xạ liên kết tập hợp dạng địa chỉ Tag + Set + Word do bộ xử lý phát ra để truy nhập Cache là:",["13+7+6","13+8+5","14+8+6","14+7+5"],3],
+      [4,93,"Cho chip nhớ SRAM có dung lượng bộ nhớ 64K x 8bit, phát biểu nào sau đây là đúng?",["Các đường dữ liệu từ D0 -> D15","Các đường dữ liệu từ D0 -> D7","Các đường địa chỉ từ A0 -> A7","Các đường địa chỉ từ A0 -> A16"],1],
+      [4,94,"Với chip nhớ SRAM có bus địa chỉ 20 đường và bus dữ liệu là 16 đường cho phép quản lý bộ nhớ với dung lượng tối đa bằng bao nhiêu?",["4 MegaByte","1 MegaByte","2 MegaByte","8 MegaByte"],2],
+      [4,95,"Cho chip nhớ SRAM có các tín hiệu A0 -> A7, D0 -> D7, RD, WR, phát biểu nào sau đây là đúng?",["Dung lượng của chip là 32KB","Dung lượng của chip là 128B","Dung lượng của chip là 16KB","Dung lượng của chip là 256B"],3],
+      [4,96,"Xét dưới góc độ kiểu vật lý có những loại bộ nhớ nào?",["Bộ nhớ bán dẫn, bộ nhớ từ, bộ nhớ quang, bộ nhớ vi mạch","Bộ nhớ bán dẫn, bộ nhớ từ, bộ nhớ quang","Bộ nhớ bán dẫn, bộ nhớ trong, bộ nhớ ngoài","Bộ nhớ vi mạch, bộ nhớ từ, bộ nhớ quang"],1],
+      [4,97,"Đối với bộ nhớ truy nhập ngẫu nhiên, điều nào sau đây không đúng?",["Thời gian truy nhập vào bất kỳ ngăn nhớ nào trong bộ nhớ đều bằng nhau","Địa chỉ các ngăn nhớ bao gồm địa chỉ hàng và địa chỉ cột","Để truy nhập vào bất kỳ ngăn nhớ nào trong bộ nhớ, ta chỉ cần xác định địa chỉ của nó","Dữ liệu trong bộ nhớ không được đọc hay ghi một cách tuần tự theo địa chỉ của bộ nhớ"],0],
+      [4,98,"ROM BIOS không chứa các chương trình nào sau đây?",["Chương trình CMOS Setup","Thông tin cấu hình hệ thống","Các trình điều khiển vào-ra cơ bản","Chương trình Bootstrap loader"],1],
+      [4,99,"Các bộ nhớ nào sau đây cho phép truy nhập ngẫu nhiên?",["Bộ nhớ bán dẫn (RAM, ROM, …)","Cache","DRAM","ROM"],0],
+
+      // ==================== CHƯƠNG 5: HỆ THỐNG VÀO/RA & BUS (116 CÂU) ====================
+      [5,1,"DMA là viết tắt của:",["Direct Management Access","Direct Memory Application Access","Direct Memory Access","Direct Mainboard Administration"],2],
+      [5,2,"Đặc điểm của trọng tài Bus tập trung nhiều mức:",["Các thiết bị ngoại vi được nối tới một đường dây yêu cầu Bus","Các thiết bị nối với đơn vị trọng tài Bus bằng một dây duy nhất","Mỗi thiết bị ngoại vi có một đường dây yêu cầu Bus riêng","Các thiết bị ngoại vi được nối tới các đường dây yêu cầu Bus khác nhau"],3],
+      [5,3,"Với phương pháp vào ra bằng chương trình, phát biểu nào sau đây là sai?",["Thiết bị ngoại vi là đối tượng chủ động trong trao đổi dữ liệu","Thiết bị ngoại vi là đối tượng bị động trong trao đổi dữ liệu","Khi thực hiện chương trình, gặp lệnh vào/ra thì CPU điều khiển trao đổi dữ liệu với thiết bị ngoại vi","Dùng lệnh vào/ra trong chương trình để trao đổi dữ liệu với cổng"],0],
+      [5,4,"Đặc điểm quan trọng của Bus không đồng bộ là gì?",["Có tín hiệu đồng hồ chung điều khiển hoạt động","Dữ liệu được truyền đồng thời","Không có tín hiệu đồng hồ chung điều khiển hoạt động","Dữ liệu được truyền không đồng thời"],2],
+      [5,5,"Đối với kiểu DMA theo khối, phát biểu nào sau đây là đúng?",["Lúc nào Bus rỗi thì truyền dữ liệu","Truyền xong cả khối dữ liệu, DMA mới trả lại Bus cho CPU","CPU bị ép buộc treo tạm thời từng chu kỳ Bus","Truyền không liên tục từng byte dữ liệu"],1],
+      [5,6,"Có bao nhiêu phương pháp xác định module ngắt",["4 phương pháp","1 phương pháp","3 phương pháp","2 phương pháp"],0],
+      [5,7,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là đúng?",["Truyền nhiều bit cùng một lúc","Tốc độ nhanh","Cần nhiều đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại"],3],
+      [5,8,"Thành phần nào sau đây là thành phần thuộc thiết bị ngoại vi?",["Bộ chuyển đổi tín hiệu","Thanh ghi trạng thái/ điều khiển thiết bị ngoại vi","Thanh ghi đệm dữ liệu","Các cổng vào/ra"],0],
+      [5,9,"Các thành phần chính trong hệ thống vào ra",["Thiết bị vào dữ liệu và thiết bị ra dữ liệu","Thiết bị ngoại vi và các modul vào ra","Thiết bị chuyển đổi dữ liệu","Thiết bị truyền dẫn dữ liệu"],1],
+      [5,10,"Trong kiểu trọng tài Bus nào thì các thiết bị ngoại vi được nối với các đường dây yêu cầu Bus khác nhau?",["Trọng tài Bus tập trung nhiều mức","Trọng tài Bus tập trung một mức","Trọng tài Bus tập trung","Trọng tài Bus không tập trung"],0],
+      [5,11,"Với phương pháp kiểm tra vòng bằng phần mềm (trong việc xác định modul ngắt), phát biểu nào sau đây là sai?",["CPU kiểm tra cùng lúc nhiều module vào/ra","Tốc độ xử lý vào/ra chậm","CPU thực hiện phần mềm hỏi lần lượt từng mô-đun vào-ra","Thứ tự các mô-đun được hỏi vòng chính là thứ tự ưu tiên"],0],
+      [5,12,"Modem là loại thiết bị ngoại vi:",["Giao tiếp máy – máy","Truyền thông","Giao tiếp người – người","Giao tiếp người – máy"],1],
+      [5,13,"Phương pháp điều khiển vào/ra nào mà CPU phải thường xuyên kiểm tra trạng thái của thiết bị ngoại vi",["Phương pháp vào/ra bằng ngắt","Phương pháp vào/ra truy nhập bộ nhớ trực tiếp","Không có phương pháp nào cả","Phương pháp vào/ra bằng chương trình"],3],
+      [5,14,"So với Bus đồng bộ, Bus không đồng bộ có đặc điểm là:",["Việc điều khiển hoạt động của máy tính dễ dàng hơn","Thiết kế hệ thống Bus dễ dàng hơn","Khó tận dụng tiến bộ của công nghệ chế tạo trong chế tạo hệ thống Bus","Nếu một cặp master-slave nào hoạt động chậm thì cặp master-slave kế tiếp không bị ảnh hưởng"],3],
+      [5,15,"Bus dữ liệu trong máy tính là:",["Bus một chiều với từng đường dây nhưng là hai chiều với toàn bộ Bus","Bus một chiều","Bus hai chiều với từng đường dây","Bus có độ rộng thay đổi"],2],
+      [5,16,"Thành phần nào sau đây là thành phần thuộc modul vào/ra?",["Bus hệ thống (system bus)","Thanh ghi trạng thái/điều khiển","Bộ chuyển đổi dữ liệu","Bộ đệm dữ liệu"],1],
+      [5,17,"Máy in là loại thiết bị ngoại vi:",["Giao tiếp máy – máy","Giao tiếp người – người","Giao tiếp người - máy","Truyền thông"],2],
+      [5,18,"Đối với kiểu DMA trong suốt, phát biểu nào sau đây là đúng?",["Khi DMAC không dùng Bus thì CPU tranh thủ dùng Bus","Khi CPU không dùng Bus thì tranh thủ tiến hành DMA","CPU và DMAC không xen kẽ dùng Bus","CPU bị DMAC ép buộc nhường Bus"],1],
+      [5,19,"Bus hệ thống của máy tính bao gồm:",["Bus dữ liệu và Bus điều khiển","Bus dữ liệu và Bus địa chỉ","Bus dữ liệu","Bus dữ liệu, Bus địa chỉ và Bus điều khiển"],3],
+      [5,20,"Trong trường hợp nào nên sử dụng Bus đồng bộ?",["Yêu cầu tận dụng tốt thời gian xử lý của CPU","Yêu cầu chu kỳ Bus có thể thay đổi với từng cặp thiết bị trao đổi dữ liệu","Mọi thao tác hầu hết có thời gian xử lý bằng bội số của chu kỳ Bus","Khi hệ thống có nhiều thiết bị với tốc độ chênh lệch nhau rất lớn"],2],
+      [5,21,"Chức năng của Bus mở rộng trong máy tính là gì?",["Đường truyền dẫn giữa CPU và các chip hỗ trợ trung gian","Là đường truyền dẫn giữa các khối của bộ vi xử lý","Kết nối hệ thống vào ra với bộ vi xử lý","Kết nối bộ vi xử lý với bộ nhớ chính và bộ nhớ Cache"],2],
+      [5,22,"Với phương pháp vào/ra bằng DMA, phát biểu nào sau đây là đúng?",["Là phương pháp do CPU trực tiếp điều khiển trao đổi dữ liệu","Thêm module phần cứng trên Bus","Là phương pháp chiếm thời gian của CPU","Là phương pháp được thực hiện bằng phần mềm"],1],
+      [5,23,"Để xác định tốc độ truyền trên Bus nhanh hay chậm ta có thể dựa vào tham số nào?",["Cả 3 băng thông, độ rộng, tần số của Bus","Băng thông của Bus","Tần số của Bus","Độ rộng của Bus"],2],
+      [5,24,"Bus IBM PC có bao nhiêu đường dây địa chỉ?",["20 đường dây","16 đường dây","32 đường dây","24 đường dây"],0],
+      [5,25,"Bus nào trong máy tính có nhiệm vụ kết nối bộ vi xử lý với bộ nhớ chính?",["Bus trong bộ vi xử lý","Bus ngoại vi","Bus bộ vi xử lý","Bus hệ thống"],3],
+      [5,26,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là sai?",["Truyền tuần tự từng bit một","Truyền nhiều bit cùng một lúc","Tốc độ nhanh","Cần nhiều đường truyền dữ liệu"],0],
+      [5,27,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là đúng?",["Tốc độ chậm","Tốc độ nhanh","Cần ít đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại"],1],
+      [5,28,"Đối với trao đổi dữ liệu kiểu DMA, phát biểu nào sau đây đúng?",["CPU tham gia quá trình trao đổi dữ liệu","Đây là phương pháp phù hợp với trao đổi dữ liệu dạng kích thước nhỏ (1 hoặc 2 byte)","DMAC hoạt động theo nhu cầu của thiết bị ngoại vi","Đây là phương pháp phù hợp với trao đổi dữ liệu dạng mảng có kích thước lớn"],3],
+      [5,29,"Trọng tài Bus có chức năng gì?",["Giải quyết vấn đề cấp phát bộ nhớ cho các thao tác của các thiết bị ngoại vi nối tới Bus","Giải quyết điều khiển bộ vi xử lý thực hiện các thao tác trao đổi với các thiết bị ngoại vi nối tới Bus","Giải quyết vấn đề cấp phát bộ vi xử lý cho các thao tác","Giải quyết vấn đề tranh chấp làm chủ Bus"],3],
+      [5,30,"Với phương pháp vào ra bằng chương trình, phát biểu nào sau đây là đúng?",["Đây là phương thức trao đổi dữ liệu có thiết kế mạch phức tạp","Đây là phương thức trao đổi dữ liệu nhanh nhất","Đây là phương thức trao đổi dữ liệu có thiết kế mạch phức tạp và nhanh nhất","Đây là phương thức trao đổi dữ liệu đơn giản nhất"],3],
+      [5,31,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là sai?",["Truyền nhiều bit cùng một lúc","Cần ít đường truyền dữ liệu","Tốc độ nhanh","Cần nhiều đường truyền dữ liệu"],1],
+      [5,32,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là đúng?",["Truyền lần lượt từng bit","Cần ít đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại","Cần nhiều đường truyền dữ liệu"],3],
+      [5,33,"Network Interface Card (NIC) là loại thiết bị ngoại vi:",["Truyền thông","Giao tiếp người – người","Giao tiếp máy – máy","Giao tiếp người – máy"],0],
+      [5,34,"Đối với kiểu DMA theo khối, phát biểu nào sau đây là sai?",["CPU nhường toàn bộ Bus cho DMAC","CPU không bị ép buộc treo tạm thời từng chu kỳ Bus","Truyền không liên tục từng nhóm 2 byte dữ liệu","DMAC truyền xong hết dữ liệu mới trả lại Bus cho CPU"],2],
+      [5,35,"Thành phần nào sau đây không thuộc modul vào/ra?",["Thanh ghi đệm dữ liệu","Thanh ghi trạng thái/điều khiển","Các cổng vào/ra","Bộ đệm dữ liệu"],3],
+      [5,36,"Thành phần nào sau đây là thành phần thuộc thiết bị ngoại vi?",["Thanh ghi đệm dữ liệu","Các cổng vào/ra","Bộ đệm dữ liệu","Thanh ghi trạng thái/ điều khiển thiết bị ngoại vi"],2],
+      [5,37,"Tham số nào cho biết số lượng Byte chuyển qua Bus trong một đơn vị thời gian?",["Độ rộng của Bus","Tần số của Bus","Cả 3 băng thông, độ rộng, tần số của Bus","Băng thông của Bus"],3],
+      [5,38,"Thành phần nào có thể đóng vai trò chủ Bus (Bus Master)?",["CPU hoặc các chip vào ra IO đều có thể đóng vai trò chủ Bus","Chỉ một chip vào ra IO duy nhất được chỉ định đóng vai trò chủ Bus","Chỉ CPU có thể đóng vai trò chủ Bus","Chỉ các chip vào ra IO có thể đóng vai trò chủ Bus"],0],
+      [5,39,"Máy quét (scanner) là loại thiết bị ngoại vi:",["Giao tiếp người – người","Giao tiếp người - máy","Giao tiếp máy – máy","Truyền thông"],1],
+      [5,40,"Cơ chế DMA cho phép thực hiện điều gì?",["Truyền dữ liệu trực tiếp giữa bộ nhớ chính và các modul vào/ra","Truyền dữ liệu trực tiếp giữa các thiết bị ngoại vi","Truyền dữ liệu trực tiếp giữa bộ nhớ và các thanh ghi trong bộ vi xử lý","Truyền dữ liệu trực tiếp giữa các thành phần trong hệ thống bộ nhớ"],0],
+      [5,41,"Trong kiểu trọng tài Bus nào thì việc phân chia quyền sử dụng Bus do một đơn vị trọng tài Bus duy nhất đảm nhiệm?",["Trọng tài Bus không tập trung hoặc Trọng tài Bus tập trung","Trọng tài Bus tập trung","Không có trọng tài Bus","Trọng tài Bus không tập trung"],1],
+      [5,42,"Chức năng của Bus hệ thống trong máy tính là gì?",["Kết nối bộ vi xử lý với bộ nhớ chính, bộ nhớ Cache L3 và các bộ điều khiển ghép nối vào ra","Là đường truyền dẫn giữa các khối của bộ vi xử lý","Đường truyền dẫn giữa CPU và các chip hỗ trợ trung gian","Kết nối hệ thống vào ra với bộ vi xử lý"],0],
+      [5,43,"Với phương pháp kiểm tra vòng bằng phần cứng (trong việc xác định modul ngắt), phát biểu nào sau đây là sai?",["Hệ thống có một đường chấp nhận ngắt (INTA) nối từ CPU đến các modul vào/ra theo kiểu nối tiếp","Thứ tự kết nối các modul vào/ra trong chuỗi nối tiếp xác định thứ tự ưu tiên của các modul vào/ra","Hệ thống có một đường yêu cầu ngắt (INTR) được nối từ các modul vào/ra tới CPU","Hệ thống có nhiều đường yêu cầu ngắt có quy định mức ưu tiên"],3],
+      [5,44,"Trong các đặc điểm sau, đặc điểm nào không phải của Bus đồng bộ?",["Chu kỳ Bus không thay đổi với mọi cặp thiết bị trao đổi dữ liệu","Mọi thao tác được thực hiện trong những khoảng thời gian là bội số của chu kỳ Bus","Việc trao đổi dữ liệu giữa các thiết bị cần có tín hiệu handshake","Hệ thống được định thời một cách gián đoạn"],2],
+      [5,45,"Chức năng của hệ thống Bus trong máy tính là gì?",["Biến đổi dạng tín hiệu trong máy tính","Liên kết các thành phần trong máy tính","Mở rộng chức năng giao tiếp của máy tính","Điều khiển các thiết bị ngoại vi"],1],
+      [5,46,"Chức năng của Bus bộ vi xử lý trong máy tính là gì?",["Là đường truyền dẫn giữa các khối của bộ vi xử lý","Đường truyền dẫn giữa CPU và Cache L2","Kết nối hệ thống vào ra với bộ vi xử lý","Kết nối bộ vi xử lý với bộ nhớ chính"],1],
+      [5,47,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là sai?",["Truyền lần lượt từng bit","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại","Cần ít đường truyền dữ liệu","Truyền nhiều bit cùng một lúc"],3],
+      [5,48,"Bus IBM PC có bao nhiêu đường dây dữ liệu?",["16 đường dây","6 đường dây","8 đường dây","10 đường dây"],2],
+      [5,49,"Các phương pháp xác định module ngắt gồm có",["Sử dụng nhiều đường yêu cầu ngắt, hỏi vòng bằng phần mềm, hỏi vòng bằng phần cứng, sử dụng bộ điều khiển ngắt","Sử dụng nhiều đường yêu cầu ngắt, hỏi vòng bằng phần mềm, hỏi vòng bằng phần cứng, chiếm CPU","Sử dụng nhiều đường yêu cầu ngắt, hỏi vòng bằng phần mềm, hỏi vòng bằng phần cứng, chiếm bộ nhớ","Hỏi vòng bằng phần mềm, hỏi vòng bằng phần cứng, chiếm CPU, chiếm bộ nhớ"],0],
+      [5,50,"Đặc điểm của trọng tài Bus tập trung:",["Đơn vị trọng tài Bus nằm ở vị trí trung tâm của máy tính","Việc phân chia quyền sử dụng Bus do một đơn vị trọng tài Bus duy nhất đảm nhiệm","Đơn vị trọng tài Bus đồng thời làm chủ Bus","Việc phân chia quyền sử dụng Bus do các thiết bị ngoại vi tự thực hiện"],1],
+      [5,51,"Với phương pháp vào/ra bằng DMA, phát biểu nào sau đây là sai?",["CPU và DMAC kết hợp điều khiển trao đổi dữ liệu","Đây là quá trình trao đổi dữ liệu giữa module vào/ra và bộ nhớ","Hoàn toàn do DMAC điều khiển trao đổi dữ liệu","CPU không can thiệp vào quá trình trao đổi dữ liệu"],0],
+      [5,52,"Trong trường hợp sử dụng Bus đồng bộ, nếu một thao tác có thời gian hoàn thành bằng 3,2 chu kỳ thì trong thực tế nó sẽ được thực hiện trong mấy chu kỳ?",["4,2","3","4","3,2"],2],
+      [5,53,"Đối với kiểu DMA trong suốt, phát biểu nào sau đây là sai?",["Khi CPU không dùng Bus thì tranh thủ tiến hành DMA","CPU và DMAC dùng Bus xen kẽ nhau","Khi DMAC không dùng Bus thì CPU tranh thủ dùng Bus","CPU và DMAC không cùng một lúc dùng Bus"],2],
+      [5,54,"Với phương pháp vào ra bằng ngắt, phát biểu nào sau đây là đúng?",["Là phương pháp hoàn toàn xử lý bằng phần cứng","CPU là đối tượng chủ động trong trao đổi dữ liệu","Là phương pháp xử lý bằng cả phần cứng lẫn phần mềm","Là phương pháp hoàn toàn xử lý bằng phần mềm"],2],
+      [5,55,"Độ rộng của Bus được xác định bởi:",["Số đường dây dữ liệu của Bus","Số Byte dữ liệu được truyền trong một đơn vị thời gian","Số Bit dữ liệu được truyền trong một đơn vị thời gian","Số thành phần được kết nối tới Bus"],0],
+      [5,56,"Chức năng của các thiết bị ngoại vi là:",["Thu thập thông tin đưa vào bên trong máy tính","Chuyển đổi dữ liệu giữa bên trong và bên ngoài máy tính","Truyền dẫn dữ liệu giữa máy tính và thế giới thực","Thành phần trung gian lưu trữ dữ liệu"],1],
+      [5,57,"Phương pháp điều khiển vào/ra nào mà CPU khi nhận được tín hiệu sẵn sàng của thiết bị ngoại vi nó sẽ phải tạm ngừng công việc đang thực hiện để trao đổi dữ liệu với thiết bị ngoại vi",["Không có phương pháp nào cả","Phương pháp vào/ra bằng chương trình","Phương pháp vào/ra truy nhập bộ nhớ trực tiếp","Phương pháp vào/ra bằng ngắt"],3],
+      [5,58,"Bus địa chỉ trong máy tính là:",["Bus có độ rộng thay đổi","Bus hai chiều với từng đường dây","Bus một chiều","Bus một chiều với từng đường dây nhưng là hai chiều với toàn bộ Bus"],2],
+      [5,59,"Với phương pháp vào/ra bằng DMA, phát biểu nào sau đây là đúng?",["Là phương pháp do CPU trực tiếp điều khiển trao đổi dữ liệu","Là phương pháp trao đổi dữ liệu giữa CPU và thiết bị ngoại vi nhanh nhất","Là phương pháp được thực hiện bằng phần mềm","Là phương pháp không do CPU điều khiển trao đổi dữ liệu"],3],
+      [5,60,"Trong kiểu trọng tài Bus nào thì việc phân chia quyền sử dụng Bus không cần một đơn vị trọng tài Bus riêng biệt",["Trọng tài Bus tập trung","Trọng tài Bus tập trung nhiều mức","Trọng tài Bus không tập trung","Trọng tài Bus tập trung một mức"],2],
+      [5,61,"Với phương pháp vào ra bằng ngắt, phát biểu nào sau đây là sai?",["CPU phải chờ trạng thái sẵn sàng của thiết bị ngoại vi bằng lệnh kiểm tra trong chương trình","CPU không phải chờ trạng thái sẵn sàng của thiết bị ngoại vi","Modul vào/ra ngắt CPU khi nó ở trạng thái sẵn sàng","Thiết bị ngoại vi là đối tượng chủ động trong trao đổi dữ liệu"],0],
+      [5,62,"Tại sao trong thực tế Bus đồng bộ được sử dụng rộng rãi hơn Bus không đồng bộ?",["Các hệ thống sử dụng Bus đồng bộ dễ thiết kế hơn","Dễ tận dụng các tiến bộ của công nghệ","Cho phép thay đổi chu kỳ Bus một cách mềm dẻo","Tận dụng tốt thời gian xử lý của CPU"],0],
+      [5,63,"Đối với kiểu DMA lấy chu kỳ, phát biểu nào sau đây là đúng?",["Khi bộ nhớ rỗi thì DMAC sử dụng Bus","DMAC sử dụng Bus hoàn toàn","CPU sử dụng Bus hoàn toàn","CPU và DMAC xen kẽ nhau sử dụng Bus"],3],
+      [5,64,"Với phương pháp nhiều đường yêu cầu ngắt (trong việc xác định module ngắt), phát biểu nào sau đây là đúng?",["CPU phải có các đường yêu cầu ngắt khác nhau cho mỗi module vào/ra","CPU có nhiều đường yêu cầu ngắt cho một module vào/ra","Số lượng modul vào/ra là khá lớn","CPU chỉ có một đường yêu cầu ngắt cho các module vào/ra"],0],
+      [5,65,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là sai?",["Tốc độ chậm","Tốc độ nhanh","Cần ít đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại"],1],
+      [5,66,"Thành phần nào sau đây là thành phần thuộc modul vào/ra?",["Bus hệ thống (system bus)","Bộ chuyển đổi dữ liệu","Bộ đệm dữ liệu","Các cổng vào/ra"],3],
+      [5,67,"Bàn phím là loại thiết bị ngoại vi:",["Giao tiếp người – máy","Giao tiếp người – người","Giao tiếp máy - máy","Truyền thông"],0],
+      [5,68,"Bus IBM PC hoạt động trên tần số nào?",["4.67KHz","4.67MHz","4.77KHz","4.77MHz"],3],
+      [5,69,"Đối với phương pháp điều khiển vào/ra, đặc điểm nào sau đây không phải là đặc điểm của vào/ra bằng ngắt?",["CPU trực tiếp điều khiển vào ra","CPU phải đợi modul vào ra","CPU là thành phần bị động","Có sự kết hợp giữa phần cứng và phần mềm (phần cứng: gây ngắt CPU, phần mềm: trao đổi dữ liệu)"],1],
+      [5,70,"Thành phần nào sau đây không thuộc thiết bị ngoại vi?",["Bộ chuyển đổi tín hiệu","Bộ đệm dữ liệu","Khối logic điều khiển","Các cổng vào/ra"],3],
+      [5,71,"Phương pháp điều khiển vào/ra nào mà CPU không phải trực tiếp điều khiển quá trình trao đổi dữ liệu",["Phương pháp vào/ra bằng ngắt","Phương pháp vào/ra truy nhập bộ nhớ trực tiếp","Không có phương pháp nào cả","Phương pháp vào/ra bằng chương trình"],1],
+      [5,72,"Tần số Bus đặc trưng cho:",["Tốc độ cấp phát bộ nhớ cho các thành phần trong máy tính","Tốc độ điều khiển các thành phần của máy tính","Tốc độ truyền dữ liệu trên Bus","Tốc độ phân phối tài nguyên trong máy tính"],2],
+      [5,73,"Bus điều khiển trong máy tính là:",["Bus hai chiều với từng đường dây","Bus có độ rộng thay đổi","Bus một chiều với từng đường dây, là hai chiều với toàn bộ Bus","Bus một chiều"],2],
+      [5,74,"Thành phần nào sau đây không thuộc modul vào/ra?",["Các cổng vào/ra","Thanh ghi trạng thái/điều khiển","Thanh ghi đệm dữ liệu","Bộ chuyển đổi dữ liệu"],3],
+      [5,75,"Ổ đĩa quang là loại thiết bị ngoại vi:",["Giao tiếp máy – máy","Giao tiếp người - máy","Giao tiếp người – người","Truyền thông"],0],
+      [5,76,"Đối với trao đổi dữ liệu kiểu DMA, phát biểu nào sau đây đúng?",["CPU tham gia quá trình trao đổi dữ liệu","Đây là phương pháp trao đổi hoàn toàn bằng phần mềm","Đây là phương pháp trao đổi bằng cả phần cứng và phần mềm","Đây là phương pháp trao đổi hoàn toàn bằng phần cứng"],3],
+      [5,77,"Bus nào trong máy tính có nhiệm vụ là đường truyền dẫn giữa CPU và bộ nhớ Cache L2?",["Bus ngoại vi","Bus bộ vi xử lý","Bus trong bộ vi xử lý","Bus hệ thống"],1],
+      [5,78,"Trong trường hợp sử dụng Bus không đồng bộ, nếu một thao tác có thời gian hoàn thành bằng 3,2 chu kỳ thì trong thực tế nó sẽ được thực hiện trong mấy chu kỳ?",["4","3,2","4,2","3"],1],
+      [5,79,"Chức năng của Bus bên trong bộ vi xử lý của máy tính là gì?",["Đường truyền dẫn giữa CPU và các chip hỗ trợ trung gian","Là đường truyền dẫn giữa các khối của bộ vi xử lý","Kết nối hệ thống vào ra với bộ vi xử lý","Kết nối bộ vi xử lý với bộ nhớ chính"],1],
+      [5,80,"Với phương pháp vào/ra bằng DMA, phát biểu nào sau đây là sai?",["Sau khi hoàn tất quá trình trao đổi dữ liệu, DMAC phát tín hiệu ngắt CPU để báo kết thúc DMA","Trước khi điều khiển, DMAC phải xin phép CPU","Đây là phương pháp có tốc độ trao đổi dữ liệu nhanh","Đây là phương pháp có tốc độ trao đổi dữ liệu chậm"],3],
+      [5,81,"Tham số nào của Bus cho biết đường dây của nó?",["Độ rộng của Bus","Cả 3 băng thông, độ rộng, tần số của Bus","Băng thông của Bus","Tần số của Bus"],0],
+      [5,82,"Không thể nối trực tiếp thiết bị ngoại vi với Bus hệ thống vì (hãy chỉ ra phát biểu sai):",["Dữ liệu trong máy tính là dạng số nhị phân, còn dữ liệu tại các thiết bị ngoại vi là dạng các tín hiệu vật lý (ánh sáng, âm thanh, …)","Tồn tại đa dạng các loại thiết bị ngoại vi khác nhau về nguyên tắc hoạt động, khuôn dạng dữ liệu, tốc độ hoạt động, do vậy bộ xử lý không thể điều khiển được tất cả các thiết bị này","Nhà sản xuất không thể chế tạo được các thiết bị kết nối trực tiếp giữa bộ vi xử lý và thiết bị ngoại vi","Tất cả các thiết bị ngoại vi đều hoạt động chậm hơn bộ xử lý và RAM"],2],
+      [5,83,"Đặc điểm quan trọng của Bus đồng bộ là gì?",["Dữ liệu được truyền đồng thời","Dữ liệu được truyền không đồng thời","Có tín hiệu đồng hồ chung điều khiển hoạt động","Không có tín hiệu đồng hồ chung điều khiển hoạt động"],2],
+      [5,84,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là sai?",["Truyền nhiều bit cùng một lúc","Tốc độ nhanh","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại","Cần nhiều đường truyền dữ liệu"],2],
+      [5,85,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là đúng?",["Truyền nhiều bit cùng một lúc","Truyền tuần tự từng bit một","Tốc độ nhanh","Cần nhiều đường truyền dữ liệu"],1],
+      [5,86,"Với phương pháp vào ra bằng chương trình, phát biểu nào sau đây là đúng?",["Là phương pháp hoàn toàn xử lý bằng phần cứng","Đây là phương thức trao đổi dữ liệu có thiết kế mạch phức tạp và nhanh nhất","Là phương pháp hoàn toàn xử lý bằng phần mềm","Là phương pháp xử lý bằng cả phần cứng lẫn phần mềm"],2],
+      [5,87,"Đặc điểm của trọng tài Bus không tập trung với multibus:",["Việc phân chia quyền sử dụng Bus không cần một đơn vị trọng tài Bus riêng biệt","Việc phân chia quyền sử dụng Bus do các thiết bị ngoại vi tự thực hiện","Đơn vị trọng tài Bus không nằm ở vị trí trung tâm của máy tính","Đơn vị trọng tài Bus đồng thời làm chủ Bus"],0],
+      [5,88,"Với phương pháp vào ra bằng ngắt, phát biểu nào sau đây là đúng?",["Là phương pháp hoàn toàn xử lý bằng phần cứng","Thiết bị ngoại vi là đối tượng chủ động trong trao đổi dữ liệu","Là phương pháp hoàn toàn xử lý bằng phần mềm","CPU là đối tượng chủ động trong trao đổi dữ liệu"],1],
+      [5,89,"Đối với kiểu nối ghép vào ra dạng song song, phát biểu nào sau đây là đúng?",["Truyền nhiều bit cùng một lúc","Truyền lần lượt từng bit","Cần ít đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại"],0],
+      [5,90,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là đúng?",["Truyền nhiều bit cùng một lúc","Tốc độ nhanh","Cần ít đường truyền dữ liệu","Cần nhiều đường truyền dữ liệu"],0],
+      [5,91,"Bus nào trong máy tính có nhiệm vụ là đường truyền dẫn giữa các khối của bộ vi xử lý?",["Bus trong bộ vi xử lý","Bus hệ thống","Bus hệ thống","Bus bộ vi xử lý"],0],
+      [5,92,"Đối với kiểu DMA lấy chu kỳ, phát biểu nào sau đây là sai?",["DMAC chỉ sử dụng một số chu kỳ nào đó của Bus","DMAC sử dụng Bus hoàn toàn","CPU không sử dụng Bus hoàn toàn","Dữ liệu không được truyền một cách liên tục"],1],
+      [5,93,"Trong một số bộ xử lý có không gian địa chỉ vào/ra, vậy các địa chỉ vào ra gắn với thành phần nào sau đây?",["Mỗi địa chỉ vào/ra gắn với một thanh ghi đệm dữ liệu vào/ra","Mỗi địa chỉ vào/ra gắn với một thiết bị ngoại vi","Mỗi địa chỉ vào/ra gắn với một module vào/ra","Mỗi địa chỉ vào/ra gắn với một cổng vào/ra"],3],
+      [5,94,"Thành phần nào sau đây là thành phần thuộc modul vào/ra?",["Bus hệ thống (system bus)","Bộ đệm dữ liệu","Bộ chuyển đổi dữ liệu","Thanh ghi đệm dữ liệu"],3],
+      [5,95,"Đặc điểm của trọng tài Bus tập trung một mức:",["Các thiết bị ngoại vi dùng chung một đường dây cho phép sử dụng Bus","Các thiết bị nối với đơn vị trọng tài Bus bằng một dây duy nhất","Các thiết bị ngoại vi dùng chung một đường dây yêu cầu Bus","Mỗi thiết bị ngoại vi có một đường dây yêu cầu Bus riêng"],2],
+      [5,96,"Màn hình là loại thiết bị ngoại vi:",["Giao tiếp máy – máy","Giao tiếp người - máy","Giao tiếp người – người","Truyền thông"],1],
+      [5,97,"Thành phần nào sau đây không thuộc thiết bị ngoại vi?",["Bộ chuyển đổi tín hiệu","Bộ đệm dữ liệu","Khối logic điều khiển","Thanh ghi trạng thái/điều khiển thiết bị ngoại vi"],3],
+      [5,98,"Với phương pháp vào/ra bằng DMA, phát biểu nào sau đây là sai?",["Khi DMAC đã hoàn tất điều khiển trao đổi dữ liệu nó không cần phải báo cho CPU biết","Thêm module phần cứng trên Bus","Khi DMAC hoạt động nó chiếm dụng Bus","CPU nhường quyền cho DMAC điều khiển trao đổi dữ liệu giữa module vào/ra và bộ nhớ"],0],
+      [5,99,"Các thao tác cơ bản trong hệ thống vào ra",["Thu dữ liệu và phát dữ liệu","Chuyển đổi dữ liệu từ dạng vật lý sang dạng số","Điều khiển các bộ biến đổi dữ liệu","Vào dữ liệu và ra dữ liệu"],3],
+      [5,100,"Bus nào trong máy tính có nhiệm vụ kết nối các thiết bị vào ra với bộ vi xử lý?",["Bus hệ thống","Bus trong bộ vi xử lý","Bus mở rộng","Bus bộ vi xử lý"],2],
+      [5,101,"Cơ chế DMA là gì?",["Điều khiển thiết bị ngoại vi thông qua bộ nhớ","Điều khiển hệ thống bộ nhớ thông qua thiết bị ngoại vi","Truy cập bộ nhớ trực tiếp","Truy cập ngoại vi trực tiếp"],2],
+      [5,102,"So với Bus không đồng bộ, Bus đồng bộ có đặc điểm là:",["Việc điều khiển hoạt động của máy tính khó khăn hơn","Dễ tận dụng tiến bộ của công nghệ chế tạo trong chế tạo Bus","Việc điều khiển hoạt động của máy tính dễ dàng hơn","Thiết kế hệ thống Bus khó khăn hơn"],2],
+      [5,103,"Trong trường hợp nào nên sử dụng Bus không đồng bộ?",["Khi hệ thống có nhiều thiết bị với tốc độ chênh lệch nhau rất nhỏ","Yêu cầu dễ dàng trong việc điều khiển hoạt động của máy tính","Mọi thao tác hầu hết có thời gian xử lý bằng bội số của chu kỳ Bus","Khi hệ thống có nhiều thiết bị với tốc độ chênh lệch nhau rất lớn"],3],
+      [5,104,"Trong các Bus sau, Bus nào là Bus một chiều?",["Bus dữ liệu giữa bộ vi xử lý và bộ nhớ","Bus địa chỉ","Bus điều khiển","Bus dữ liệu bên trong bộ vi xử lý"],1],
+      [5,105,"Đối với kiểu nối ghép vào ra dạng nối tiếp, phát biểu nào sau đây là sai?",["Cần ít đường truyền dữ liệu","Cần có bộ chuyển đổi từ dữ liệu song song sang nối tiếp hoặc/và ngược lại","Truyền lần lượt từng bit","Cần nhiều đường truyền dữ liệu"],3],
+      [5,106,"Ổ đĩa cứng là loại thiết bị ngoại vi:",["Giao tiếp máy – máy","Giao tiếp người – máy","Giao tiếp người – người","Truyền thông"],0],
+      [5,107,"Với phương pháp kiểm tra vòng bằng phần mềm (trong việc xác định module ngắt), phát biểu nào sau đây là đúng?",["Tốc độ xử lý vào/ra nhanh","CPU kiểm tra cùng lúc nhiều module vào/ra","CPU thực hiện phần mềm hỏi lần lượt từng mô-đun vào-ra","Thứ tự ưu tiên không cố định"],2],
+      [5,108,"Bus IBM PC có bao nhiêu đường dây?",["52 đường dây","42 đường dây","62 đường dây","32 đường dây"],2],
+      [5,109,"Có các kiểu trao đổi dữ liệu DMA như sau:",["DMA theo khối, DMA lấy chu kỳ, DMA trong suốt","DMA mảng, DMA theo khối, DMA một lần","DMA lấy chu kỳ, DMA một nửa, DMA trong suốt","DMA mảng, DMA lấy chu kỳ, DMA trong suốt"],0],
+      [5,110,"Băng thông Bus được xác định bởi:",["Số lượng Bit chuyển qua Bus trong một đơn vị thời gian (sec)","Số lượng Byte chuyển qua Bus trong một đơn vị thời gian (sec)","Số lượng Bit chuyển qua Bus trong một chu kỳ xung nhịp","Số lượng Byte chuyển qua Bus trong một chu kỳ xung nhịp"],1],
+      [5,111,"Đối với trao đổi dữ liệu kiểu DMA, phát biểu nào sau đây đúng?",["Đây là phương pháp trao đổi có tốc độ nhanh nhất","Đây là phương pháp trao đổi có tốc độ chậm","Đây là phương pháp phù hợp với trao đổi dữ liệu dạng kích thước nhỏ (1 hoặc 2 byte)","CPU tham gia quá trình trao đổi dữ liệu"],0],
+      [5,112,"Có bao nhiêu kiểu nối ghép thiết bị ngoại vi?",["2 kiểu","3 kiểu","4 kiểu","5 kiểu"],0],
+      [5,113,"Trong các Bus sau, Bus nào là Bus hai chiều đối với mỗi đường tín hiệu?",["Bus địa chỉ cho ngoại vi","Bus dữ liệu","Bus điều khiển","Bus địa chỉ cho bộ nhớ"],1],
+      [5,114,"Một trong các đặc điểm của Bus đồng bộ là:",["Tần số tín hiệu đồng hồ chung thay đổi tùy theo điều kiện của hệ thống","Mọi thao tác được thực hiện trong những khoảng thời gian là bội số của chu kỳ Bus","Chu kỳ Bus thay đổi với từng cặp thiết bị trao đổi dữ liệu","Dữ liệu được truyền liên tục trong mọi chu kỳ Bus"],1],
+      [5,115,"Có ba phương pháp điều khiển vào/ra như sau:",["Vào/ra bằng ngắt, bằng truy nhập CPU, bằng hệ điều hành","Vào/ra bằng chương trình, bằng hệ thống, bằng DMA","Vào/ra bằng ngắt, bằng truy nhập CPU, bằng DMA","Vào/ra bằng chương trình, bằng ngắt, bằng DMA"],3],
+      [5,116,"Trong kiểu trọng tài Bus nào thì các thiết bị ngoại vi dùng chung một đường dây yêu cầu Bus?",["Trọng tài Bus tập trung một mức","Trọng tài Bus tập trung nhiều mức","Trọng tài Bus không tập trung","Trọng tài Bus tập trung"],0]
+    ];
+
+    // Chuẩn hóa dữ liệu thành mảng đối tượng có ID duy nhất (1 -> 500)
+    const RAW_QUESTIONS = RAW_DATA.map((row, index) => ({
+      id: index + 1,
+      chapter: row[0],
+      chNum: row[1],
+      q: row[2],
+      opts: row[3],
+      ans: row[4],
+    }));
+
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+    const PAGE_SIZE = 25;
+
+    const SCOPE_CONFIG = {
+      all: { label: 'Tất cả (500 câu)', chapter: null },
+      ch1: { label: 'Chương 1 (42 câu)', chapter: 1 },
+      ch2: { label: 'Chương 2 (153 câu)', chapter: 2 },
+      ch3: { label: 'Chương 3 (90 câu)', chapter: 3 },
+      ch4: { label: 'Chương 4 (99 câu)', chapter: 4 },
+      ch5: { label: 'Chương 5 (116 câu)', chapter: 5 },
+    };
+
+    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    const state = {
+      mode: 'list',
+      scope: 'all',
+      shuffleOptions: false,
+      isReviewWrongMode: false,
+      roundNumber: 1,
+      sessionQuestions: [],
+      currentIndex: 0,
+      currentPage: 1,
+      hasShownSummary: false,
+    };
+
+    let toastTimer = null;
+
+    // ==================== DOM ELEMENTS ====================
+    const els = {
+      roundBadge: document.getElementById('roundBadge'),
+      modeSubtitle: document.getElementById('modeSubtitle'),
+      statProgress: document.getElementById('statProgress'),
+      statCorrect: document.getElementById('statCorrect'),
+      statWrong: document.getElementById('statWrong'),
+      progressBar: document.getElementById('progressBar'),
+      modeListBtn: document.getElementById('modeListBtn'),
+      modeSingleBtn: document.getElementById('modeSingleBtn'),
+      scopeSelect: document.getElementById('scopeSelect'),
+      shuffleOptionsToggle: document.getElementById('shuffleOptionsToggle'),
+      toggleThumb: document.getElementById('toggleThumb'),
+      reviewWrongBtn: document.getElementById('reviewWrongBtn'),
+      reviewWrongBtnText: document.getElementById('reviewWrongBtnText'),
+      backToFullBtn: document.getElementById('backToFullBtn'),
+      backToFullBtnText: document.getElementById('backToFullBtnText'),
+      shuffleNowBtn: document.getElementById('shuffleNowBtn'),
+      quizContainer: document.getElementById('quizContainer'),
+      desktopNavGrid: document.getElementById('desktopNavGrid'),
+      desktopNavCount: document.getElementById('desktopNavCount'),
+      mobileNavBtn: document.getElementById('mobileNavBtn'),
+      mobileNavModal: document.getElementById('mobileNavModal'),
+      mobileNavGrid: document.getElementById('mobileNavGrid'),
+      closeMobileNavBtn: document.getElementById('closeMobileNavBtn'),
+      completedBanner: document.getElementById('completedBanner'),
+      completedBannerText: document.getElementById('completedBannerText'),
+      bannerShowSummaryBtn: document.getElementById('bannerShowSummaryBtn'),
+      bannerRestartBtn: document.getElementById('bannerRestartBtn'),
+      summaryModal: document.getElementById('summaryModal'),
+      summaryPercent: document.getElementById('summaryPercent'),
+      summaryCorrect: document.getElementById('summaryCorrect'),
+      summaryWrong: document.getElementById('summaryWrong'),
+      summaryScore10: document.getElementById('summaryScore10'),
+      modalRestartShuffleBtn: document.getElementById('modalRestartShuffleBtn'),
+      modalReviewWrongBtn: document.getElementById('modalReviewWrongBtn'),
+      modalCloseReviewBtn: document.getElementById('modalCloseReviewBtn'),
+      confirmModal: document.getElementById('confirmModal'),
+      confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+      confirmOkBtn: document.getElementById('confirmOkBtn'),
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+    };
+
+    // ==================== THUẬT TOÁN TRÁO MẢNG FISHER-YATES ====================
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getScopedQuestions(scopeKey = state.scope) {
+      const cfg = SCOPE_CONFIG[scopeKey] || SCOPE_CONFIG.all;
+      if (cfg.chapter === null) return RAW_QUESTIONS.slice();
+      return RAW_QUESTIONS.filter((item) => item.chapter === cfg.chapter);
+    }
+
+    function buildSessionQuestions(sourceList, shouldShuffleQuestions) {
+      const ordered = shouldShuffleQuestions ? fisherYatesShuffle(sourceList) : sourceList.slice();
+      return ordered.map((item) => {
+        const mappedOpts = item.opts.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.ans,
+        }));
+        return {
+          origId: item.id,
+          chapter: item.chapter,
+          chNum: item.chNum,
+          q: item.q,
+          options: state.shuffleOptions ? fisherYatesShuffle(mappedOpts) : mappedOpts,
+          userSelectedIdx: null,
+        };
+      });
+    }
+
+    function getStats() {
+      const total = state.sessionQuestions.length;
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      for (let i = 0; i < total; i++) {
+        const item = state.sessionQuestions[i];
+        if (item.userSelectedIdx !== null) {
+          answered++;
+          if (item.options[item.userSelectedIdx].isCorrect) correct++;
+          else wrong++;
+        }
+      }
+      return { total, answered, correct, wrong };
+    }
+
+    function updateHeaderStats() {
+      const { total, answered, correct, wrong } = getStats();
+      const scopeLabel = (SCOPE_CONFIG[state.scope] || SCOPE_CONFIG.all).label;
+
+      els.roundBadge.textContent = `Lượt ${state.roundNumber}`;
+      els.modeSubtitle.textContent = state.isReviewWrongMode
+        ? `Ôn câu sai (${total} câu)`
+        : scopeLabel;
+
+      els.statProgress.textContent = `${answered}/${total}`;
+      els.statCorrect.textContent = String(correct);
+      els.statWrong.textContent = String(wrong);
+      els.desktopNavCount.textContent = `${answered}/${total}`;
+
+      const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
+      els.progressBar.style.width = `${percent}%`;
+
+      if (state.shuffleOptions) {
+        els.toggleThumb.classList.remove('translate-x-0');
+        els.toggleThumb.classList.add('translate-x-3.5');
+      } else {
+        els.toggleThumb.classList.remove('translate-x-3.5');
+        els.toggleThumb.classList.add('translate-x-0');
+      }
+
+      if (wrong > 0 && !state.isReviewWrongMode) {
+        els.reviewWrongBtn.classList.remove('hidden');
+        els.reviewWrongBtnText.textContent = `Ôn câu sai (${wrong})`;
+      } else {
+        els.reviewWrongBtn.classList.add('hidden');
+      }
+
+      if (state.isReviewWrongMode) {
+        els.backToFullBtn.classList.remove('hidden');
+        els.backToFullBtnText.textContent = `Về ${scopeLabel}`;
+      } else {
+        els.backToFullBtn.classList.add('hidden');
+      }
+
+      els.scopeSelect.value = state.scope;
+    }
+
+    function showToast(message) {
+      els.toastText.textContent = message;
+      els.toast.classList.remove('opacity-0', 'translate-y-2');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+        els.toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ==================== TẠO HTML THẺ CÂU HỎI ====================
+    function createQuestionCardHTML(item, index) {
+      const isAnswered = item.userSelectedIdx !== null;
+      const isUserCorrect = isAnswered && item.options[item.userSelectedIdx].isCorrect;
+      const originLabel = `Ch.${item.chapter} - Câu ${item.chNum}`;
+
+      let statusBadge = `<span class="text-xs font-semibold text-slate-400">${originLabel}</span>`;
+      if (isAnswered) {
+        statusBadge = isUserCorrect
+          ? `<div class="flex items-center gap-2">
+               <span class="text-xs font-medium text-slate-400">${originLabel}</span>
+               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                 Chính xác
+               </span>
+             </div>`
+          : `<div class="flex items-center gap-2">
+               <span class="text-xs font-medium text-slate-400">${originLabel}</span>
+               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                 Chưa đúng
+               </span>
+             </div>`;
+      }
+
+      const optionsHTML = item.options
+        .map((opt, optIdx) => {
+          let btnClasses =
+            'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ';
+          let badgeClasses =
+            'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition ';
+          let iconHTML = '';
+
+          if (!isAnswered) {
+            btnClasses +=
+              'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 active:scale-[0.995] cursor-pointer text-slate-700';
+            badgeClasses += 'bg-slate-100 text-slate-600';
+          } else {
+            btnClasses += 'cursor-default ';
+            if (opt.isCorrect) {
+              btnClasses += 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm';
+              badgeClasses += 'bg-emerald-600 text-white';
+              iconHTML = `
+                <span class="ml-auto shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>`;
+            } else if (optIdx === item.userSelectedIdx) {
+              btnClasses += 'border-rose-500 bg-rose-50 text-rose-950 shadow-sm';
+              badgeClasses += 'bg-rose-600 text-white';
+              iconHTML = `
+                <span class="ml-auto shrink-0 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </span>`;
+            } else {
+              btnClasses += 'border-slate-100 bg-slate-50/70 text-slate-400 opacity-75';
+              badgeClasses += 'bg-slate-200/80 text-slate-400';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              data-q-index="${index}"
+              data-opt-index="${optIdx}"
+              ${isAnswered ? 'disabled' : ''}
+              class="option-btn ${btnClasses}"
+            >
+              <span class="${badgeClasses}">${OPTION_LABELS[optIdx]}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed font-medium flex-1">${escapeHTML(opt.text)}</span>
+              ${iconHTML}
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <article
+          id="question-card-${index}"
+          class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 scroll-mt-40 transition-shadow hover:shadow-md"
+        >
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">
+              Câu ${index + 1} / ${state.sessionQuestions.length}
+            </span>
+            ${statusBadge}
+          </div>
+          <h3 class="text-base sm:text-[17px] font-bold text-slate-900 leading-snug mb-4">
+            ${escapeHTML(item.q)}
+          </h3>
+          <div class="space-y-2.5">
+            ${optionsHTML}
+          </div>
+        </article>
+      `;
+    }
+
+    // ==================== PHÂN TRANG CHẾ ĐỘ DANH SÁCH ====================
+    function createPaginationBarHTML(totalPages) {
+      if (totalPages <= 1) return '';
+      const p = state.currentPage;
+      const startItem = (p - 1) * PAGE_SIZE + 1;
+      const endItem = Math.min(p * PAGE_SIZE, state.sessionQuestions.length);
+
+      let pageButtons = '';
+      for (let i = 1; i <= totalPages; i++) {
+        // Hiển thị gọn nếu số trang nhiều (ví dụ 20 trang cho 500 câu)
+        const showBtn =
+          totalPages <= 9 ||
+          i === 1 ||
+          i === totalPages ||
+          Math.abs(i - p) <= 2;
+
+        if (showBtn) {
+          const isActive = i === p;
+          pageButtons += `
+            <button
+              type="button"
+              data-page="${i}"
+              class="page-btn min-w-[34px] h-8 px-2 rounded-lg text-xs font-bold transition ${
+                isActive
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+              }"
+            >${i}</button>
+          `;
+        } else if (i === p - 3 || i === p + 3) {
+          pageButtons += `<span class="px-1 text-xs text-slate-400 select-none">…</span>`;
+        }
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-medium text-slate-600">
+            Đang xem <strong class="text-slate-900">Câu ${startItem}–${endItem}</strong> / ${state.sessionQuestions.length} câu
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <button
+              type="button"
+              data-page="${p - 1}"
+              ${p === 1 ? 'disabled' : ''}
+              class="page-btn px-2.5 h-8 rounded-lg text-xs font-semibold border transition ${
+                p === 1
+                  ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+              }"
+            >← Trước</button>
+            ${pageButtons}
+            <button
+              type="button"
+              data-page="${p + 1}"
+              ${p === totalPages ? 'disabled' : ''}
+              class="page-btn px-2.5 h-8 rounded-lg text-xs font-semibold border transition ${
+                p === totalPages
+                  ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+              }"
+            >Sau →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== RENDER GIAO DIỆN CÂU HỎI ====================
+    function renderQuiz() {
+      if (state.sessionQuestions.length === 0) {
+        els.quizContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+            Không có câu hỏi nào để hiển thị.
+          </div>
+        `;
+        return;
+      }
+
+      if (state.mode === 'list') {
+        const total = state.sessionQuestions.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+        if (state.currentPage < 1) state.currentPage = 1;
+
+        const startIdx = (state.currentPage - 1) * PAGE_SIZE;
+        const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+
+        let cardsHTML = '';
+        for (let idx = startIdx; idx < endIdx; idx++) {
+          cardsHTML += createQuestionCardHTML(state.sessionQuestions[idx], idx);
+        }
+
+        const paginationHTML = createPaginationBarHTML(totalPages);
+        els.quizContainer.innerHTML = `
+          <div class="space-y-4 sm:space-y-5">
+            ${paginationHTML}
+            ${cardsHTML}
+            ${paginationHTML}
+          </div>
+        `;
+      } else {
+        const idx = state.currentIndex;
+        const item = state.sessionQuestions[idx];
+        const isFirst = idx === 0;
+        const isLast = idx === state.sessionQuestions.length - 1;
+
+        els.quizContainer.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            ${createQuestionCardHTML(item, idx)}
+
+            <div class="mt-4 flex items-center justify-between gap-3">
+              <button
+                id="prevQuestionBtn"
+                type="button"
+                ${isFirst ? 'disabled' : ''}
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm border transition ${
+                  isFirst
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300 shadow-sm active:scale-95'
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Câu trước</span>
+              </button>
+
+              <span class="hidden sm:inline-block text-xs font-medium text-slate-400">
+                Phím tắt: ← / → hoặc A, B, C, D
+              </span>
+
+              <button
+                id="nextQuestionBtn"
+                type="button"
+                ${isLast ? 'disabled' : ''}
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition ${
+                  isLast
+                    ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm active:scale-95'
+                }"
+              >
+                <span>Câu tiếp theo</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const prevBtn = document.getElementById('prevQuestionBtn');
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => goToQuestion(state.currentIndex - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goToQuestion(state.currentIndex + 1));
+      }
+    }
+
+    // ==================== RENDER BẢNG ĐIỀU HƯỚNG SỐ CÂU ====================
+    function renderNavGrids() {
+      const itemsHTML = state.sessionQuestions
+        .map((item, idx) => {
+          const isAnswered = item.userSelectedIdx !== null;
+          let colorClasses =
+            'bg-slate-100 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700';
+
+          if (isAnswered) {
+            colorClasses = item.options[item.userSelectedIdx].isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600 hover:bg-rose-600';
+          }
+
+          const activeRing =
+            state.mode === 'single' && idx === state.currentIndex
+              ? ' ring-2 ring-blue-500 ring-offset-1'
+              : '';
+
+          return `
+            <button
+              type="button"
+              data-nav-index="${idx}"
+              title="Câu ${idx + 1} (Ch.${item.chapter} - Câu ${item.chNum})"
+              class="nav-item-btn h-9 rounded-lg border text-xs font-bold transition active:scale-95 ${colorClasses}${activeRing}"
+            >${idx + 1}</button>
+          `;
+        })
+        .join('');
+
+      els.desktopNavGrid.innerHTML = itemsHTML;
+      els.mobileNavGrid.innerHTML = itemsHTML;
+    }
+
+    // ==================== XỬ LÝ CHỌN ĐÁP ÁN ====================
+    function handleSelectOption(qIndex, optIndex) {
+      const item = state.sessionQuestions[qIndex];
+      if (!item || item.userSelectedIdx !== null) return;
+      if (optIndex < 0 || optIndex >= item.options.length) return;
+
+      item.userSelectedIdx = optIndex;
+
+      const cardEl = document.getElementById(`question-card-${qIndex}`);
+      if (cardEl) {
+        const temp = document.createElement('div');
+        temp.innerHTML = createQuestionCardHTML(item, qIndex).trim();
+        cardEl.replaceWith(temp.firstElementChild);
+      } else {
+        renderQuiz();
+      }
+
+      updateHeaderStats();
+      renderNavGrids();
+
+      const { answered, total } = getStats();
+      if (total > 0 && answered === total && !state.hasShownSummary) {
+        state.hasShownSummary = true;
+        setTimeout(() => {
+          openSummaryModal();
+        }, 420);
+      }
+    }
+
+    function goToQuestion(index) {
+      const total = state.sessionQuestions.length;
+      if (total === 0) return;
+      const clamped = Math.max(0, Math.min(index, total - 1));
+      state.currentIndex = clamped;
+
+      if (state.mode === 'single') {
+        renderQuiz();
+        renderNavGrids();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const targetPage = Math.floor(clamped / PAGE_SIZE) + 1;
+        if (state.currentPage !== targetPage) {
+          state.currentPage = targetPage;
+          renderQuiz();
+        }
+        const cardEl = document.getElementById(`question-card-${clamped}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function setMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+
+      if (newMode === 'list') {
+        els.modeListBtn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+        els.modeListBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        els.modeSingleBtn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+        els.modeSingleBtn.classList.add('text-slate-600', 'hover:text-slate-900');
+        state.currentPage = Math.floor(state.currentIndex / PAGE_SIZE) + 1;
+      } else {
+        els.modeSingleBtn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+        els.modeSingleBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        els.modeListBtn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+        els.modeListBtn.classList.add('text-slate-600', 'hover:text-slate-900');
+      }
+
+      renderQuiz();
+      renderNavGrids();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSummaryModal() {
+      const { total, correct, wrong } = getStats();
+      const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const score10 = total > 0 ? ((correct / total) * 10).toFixed(2) : '0.00';
+
+      els.summaryPercent.textContent = `${percent}%`;
+      els.summaryCorrect.textContent = String(correct);
+      els.summaryWrong.textContent = String(wrong);
+      els.summaryScore10.textContent = score10;
+      els.completedBannerText.textContent = `Hoàn thành lượt ${state.roundNumber}: Đúng ${correct}/${total} câu (${score10} điểm)!`;
+
+      if (wrong > 0) {
+        els.modalReviewWrongBtn.classList.remove('hidden');
+        els.modalReviewWrongBtn.textContent = `Ôn lại ${wrong} câu làm sai`;
+      } else {
+        els.modalReviewWrongBtn.classList.add('hidden');
+      }
+
+      els.summaryModal.classList.remove('hidden');
+    }
+
+    function startNewRound({ shuffleQuestions = true, reviewWrongOnly = false, incrementRound = true } = {}) {
+      els.summaryModal.classList.add('hidden');
+      els.confirmModal.classList.add('hidden');
+      els.mobileNavModal.classList.add('hidden');
+      els.completedBanner.classList.add('hidden');
+
+      let sourceList;
+      if (reviewWrongOnly) {
+        const wrongIds = new Set(
+          state.sessionQuestions
+            .filter((item) => item.userSelectedIdx !== null && !item.options[item.userSelectedIdx].isCorrect)
+            .map((item) => item.origId)
+        );
+        sourceList = RAW_QUESTIONS.filter((q) => wrongIds.has(q.id));
+        if (sourceList.length === 0) {
+          showToast('Tuyệt vời! Bạn không có câu sai nào để ôn lại.');
+          return;
+        }
+      } else {
+        sourceList = getScopedQuestions(state.scope);
+      }
+
+      state.isReviewWrongMode = reviewWrongOnly;
+      if (incrementRound) state.roundNumber += 1;
+      state.currentIndex = 0;
+      state.currentPage = 1;
+      state.hasShownSummary = false;
+      state.sessionQuestions = buildSessionQuestions(sourceList, shuffleQuestions);
+
+      updateHeaderStats();
+      renderQuiz();
+      renderNavGrids();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (reviewWrongOnly) {
+        showToast(`Bắt đầu ôn lại ${sourceList.length} câu làm sai (đã tráo ngẫu nhiên)!`);
+      } else if (shuffleQuestions) {
+        showToast(`Lượt ${state.roundNumber}: Đã tráo ngẫu nhiên ${sourceList.length} câu hỏi!`);
+      } else {
+        const label = (SCOPE_CONFIG[state.scope] || SCOPE_CONFIG.all).label;
+        showToast(`Đã chuyển sang ${label}.`);
+      }
+    }
+
+    // ==================== GẮN SỰ KIỆN ====================
+    els.quizContainer.addEventListener('click', (e) => {
+      const pageBtn = e.target.closest('.page-btn');
+      if (pageBtn && !pageBtn.disabled) {
+        const targetPage = Number(pageBtn.dataset.page);
+        if (!Number.isNaN(targetPage) && targetPage >= 1) {
+          state.currentPage = targetPage;
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      const btn = e.target.closest('.option-btn');
+      if (!btn || btn.disabled) return;
+      handleSelectOption(Number(btn.dataset.qIndex), Number(btn.dataset.optIndex));
+    });
+
+    els.desktopNavGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-item-btn');
+      if (!btn) return;
+      goToQuestion(Number(btn.dataset.navIndex));
+    });
+
+    els.mobileNavBtn.addEventListener('click', () => els.mobileNavModal.classList.remove('hidden'));
+    els.closeMobileNavBtn.addEventListener('click', () => els.mobileNavModal.classList.add('hidden'));
+    els.mobileNavModal.addEventListener('click', (e) => {
+      if (e.target === els.mobileNavModal) els.mobileNavModal.classList.add('hidden');
+    });
+    els.mobileNavGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-item-btn');
+      if (!btn) return;
+      els.mobileNavModal.classList.add('hidden');
+      goToQuestion(Number(btn.dataset.navIndex));
+    });
+
+    els.modeListBtn.addEventListener('click', () => setMode('list'));
+    els.modeSingleBtn.addEventListener('click', () => setMode('single'));
+
+    els.scopeSelect.addEventListener('change', (e) => {
+      state.scope = e.target.value;
+      state.roundNumber = 1;
+      startNewRound({ shuffleQuestions: false, reviewWrongOnly: false, incrementRound: false });
+    });
+
+    els.shuffleOptionsToggle.addEventListener('change', (e) => {
+      state.shuffleOptions = e.target.checked;
+      updateHeaderStats();
+
+      state.sessionQuestions.forEach((item) => {
+        if (item.userSelectedIdx === null) {
+          const orig = RAW_QUESTIONS.find((r) => r.id === item.origId);
+          if (orig) {
+            const opts = orig.opts.map((text, idx) => ({
+              text,
+              isCorrect: idx === orig.ans,
+            }));
+            item.options = state.shuffleOptions ? fisherYatesShuffle(opts) : opts;
+          }
+        }
+      });
+
+      renderQuiz();
+      showToast(
+        state.shuffleOptions
+          ? 'Đã bật tráo thứ tự đáp án A/B/C/D!'
+          : 'Đã tắt tráo đáp án (giữ nguyên A/B/C/D gốc).'
+      );
+    });
+
+    els.shuffleNowBtn.addEventListener('click', () => {
+      const { answered, total } = getStats();
+      if (answered > 0 && answered < total) {
+        els.confirmModal.classList.remove('hidden');
+      } else {
+        startNewRound({ shuffleQuestions: true, reviewWrongOnly: false, incrementRound: true });
+      }
+    });
+
+    els.confirmCancelBtn.addEventListener('click', () => els.confirmModal.classList.add('hidden'));
+    els.confirmModal.addEventListener('click', (e) => {
+      if (e.target === els.confirmModal) els.confirmModal.classList.add('hidden');
+    });
+    els.confirmOkBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: false, incrementRound: true });
+    });
+
+    els.reviewWrongBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: true, incrementRound: true });
+    });
+    els.backToFullBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: false, incrementRound: true });
+    });
+
+    els.modalRestartShuffleBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: false, incrementRound: true });
+    });
+    els.modalReviewWrongBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: true, incrementRound: true });
+    });
+    els.modalCloseReviewBtn.addEventListener('click', () => {
+      els.summaryModal.classList.add('hidden');
+      els.completedBanner.classList.remove('hidden');
+    });
+    els.bannerShowSummaryBtn.addEventListener('click', () => openSummaryModal());
+    els.bannerRestartBtn.addEventListener('click', () => {
+      startNewRound({ shuffleQuestions: true, reviewWrongOnly: false, incrementRound: true });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (
+        !els.summaryModal.classList.contains('hidden') ||
+        !els.confirmModal.classList.contains('hidden') ||
+        !els.mobileNavModal.classList.contains('hidden')
+      ) {
+        if (e.key === 'Escape') {
+          els.summaryModal.classList.add('hidden');
+          els.confirmModal.classList.add('hidden');
+          els.mobileNavModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      if (state.mode !== 'single') return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToQuestion(state.currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToQuestion(state.currentIndex + 1);
+      } else {
+        const keyMap = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+        const keyLower = e.key.toLowerCase();
+        if (keyLower in keyMap) {
+          handleSelectOption(state.currentIndex, keyMap[keyLower]);
+        }
+      }
+    });
+
+    // ==================== KHỞI TẠO ====================
+    function init() {
+      state.sessionQuestions = buildSessionQuestions(getScopedQuestions(state.scope), false);
+      updateHeaderStats();
+      renderQuiz();
+      renderNavGrids();
+    }
+
+    init();
+  </script>
+</body>
+</html>
